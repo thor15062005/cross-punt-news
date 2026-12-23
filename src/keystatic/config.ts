@@ -19,6 +19,7 @@ export default config({
           label: 'Category',
           options: [
             { label: 'Nieuws', value: 'Nieuws' },
+            { label: 'Wedstrijdverslagen', value: 'Wedstrijdverslagen' },
             { label: 'Analyse', value: 'Analyse' },
             { label: 'Onderzoek', value: 'Onderzoek' }
           ],

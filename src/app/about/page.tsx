@@ -12,6 +12,7 @@ export default function AboutPage() {
           <nav className="site-nav" aria-label="Hoofdnavigatie">
             <Link href="/">Home</Link>
             <Link href="/articles">Artikelen</Link>
+            <Link href="/wedstrijdverslagen">Wedstrijdverslagen</Link>
             <Link href="/about">Over ons</Link>
             {process.env.NODE_ENV === 'development' && <Link href="/keystatic">Keystatic</Link>}
           </nav>
