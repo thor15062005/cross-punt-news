@@ -1,8 +1,11 @@
 import Link from 'next/link';
-import { getEditorialArticles } from '@/lib/content';
+import ArticleCard from '@/components/article-card';
+import { getArticles } from '@/lib/content';
 
 export default async function HomePage() {
-  const [lead, ...rest] = (await getEditorialArticles()).slice(0, 3);
+  const articles = await getArticles();
+  const [lead, ...rest] = articles.filter((article) => article.category !== 'Wedstrijdverslagen').slice(0, 3);
+  const recentRaceReports = articles.filter((article) => article.category === 'Wedstrijdverslagen').slice(0, 2);
 
   return (
     <>
@@ -46,20 +49,7 @@ export default async function HomePage() {
 
             <div className="grid grid-3">
               {rest.map((article) => (
-                <article key={article.slug} className="article-card">
-                  <div className="article-card-image" style={{ backgroundImage: `url(${article.hero})` }} />
-                  <div className="article-card-body">
-                    <div className="meta">
-                      <span>{article.category}</span>
-                      <span>{article.publishedAt}</span>
-                      <span>{article.readTime} min</span>
-                    </div>
-                    <h3>
-                      <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-                    </h3>
-                    <p>{article.excerpt}</p>
-                  </div>
-                </article>
+                <ArticleCard key={article.slug} article={article} />
               ))}
             </div>
           </div>
@@ -87,6 +77,22 @@ export default async function HomePage() {
             </div>
           </div>
         </section>}
+        {recentRaceReports.length > 0 && (
+          <section className="page-shell" aria-labelledby="latest-race-reports">
+            <div className="container">
+              <div className="section-header">
+                <h2 id="latest-race-reports">Recente wedstrijdverslagen</h2>
+                <Link href="/wedstrijdverslagen">Alle wedstrijdverslagen</Link>
+              </div>
+
+              <div className="grid grid-2">
+                {recentRaceReports.map((article) => (
+                  <ArticleCard key={article.slug} article={article} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="footer">

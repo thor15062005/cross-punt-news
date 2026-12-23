@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import ArticleCard from '@/components/article-card';
 import type { getArticles } from '@/lib/content';
 
 type ArticleOverviewProps = {
@@ -35,20 +36,7 @@ export default function ArticleOverview({ title, description, articles }: Articl
 
           <div className="grid grid-3">
             {articles.map((article) => (
-              <article key={article.slug} className="article-card">
-                <div className="article-card-image" style={{ backgroundImage: `url(${article.hero})` }} />
-                <div className="article-card-body">
-                  <div className="meta">
-                    <span>{article.category}</span>
-                    <span>{article.publishedAt}</span>
-                    <span>{article.readTime} min</span>
-                  </div>
-                  <h3>
-                    <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-                  </h3>
-                  <p>{article.excerpt}</p>
-                </div>
-              </article>
+              <ArticleCard key={article.slug} article={article} />
             ))}
           </div>
         </div>

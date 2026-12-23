@@ -202,6 +202,10 @@ h1, h2, h3 {
   gap: 24px;
 }
 
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .grid-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -328,6 +332,7 @@ h1, h2, h3 {
 @media (max-width: 800px) {
   .hero-shell,
   .about-layout,
+  .grid-2,
   .grid-3 {
     grid-template-columns: 1fr;
   }
