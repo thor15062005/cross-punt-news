@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile, appendFile } from 'node:fs/promises';
 
 const timeZone = 'Europe/Brussels';
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone }).format(new Date());
@@ -35,12 +35,14 @@ const assignment = edition === 'daily'
   ? `Zoek één opvallend, betrouwbaar bevestigd feit uit de veldritwereld. Schrijf een kort oorspronkelijk Nederlands nieuwsartikel, geen wedstrijdverslag. Bij weinig actueel nieuws mag het een onderbouwd historisch feit zijn. Slug: veldritfeit-${day}-onderwerp.`
   : 'Controleer de internationale UCI-veldritkalender en definitieve resultaten van de afgelopen zeven dagen. Schrijf maximaal vier nieuwe Nederlandstalige verslagen, per wedstrijd afzonderlijk voor elitevrouwen en elitemannen. Begin bij de recentste nog niet gepubliceerde wedstrijden. Slug: jjjj-mm-dd-locatie-elite-vrouwen of jjjj-mm-dd-locatie-elite-mannen, met de echte wedstrijddatum.';
 
-const response = await fetch('https://api.openai.com/v1/responses', {
+const request = {
   method: 'POST',
   headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
   body: JSON.stringify({
     model: 'gpt-5.4',
     store: false,
+    reasoning: { effort: 'low' },
+    max_output_tokens: 6000,
     tools: [{ type: 'web_search' }],
     tool_choice: 'required',
     include: ['web_search_call.action.sources'],
@@ -53,16 +55,32 @@ const response = await fetch('https://api.openai.com/v1/responses', {
       } } },
     } } },
   }),
-  signal: AbortSignal.timeout(480_000),
-});
-if (!response.ok) {
-  const details = await response.json().catch(() => null);
-  const knownCodes = new Set(['invalid_api_key', 'insufficient_permissions', 'insufficient_quota', 'model_not_found', 'unsupported_country_region_territory']);
-  const code = details?.error?.code;
-  const reason = knownCodes.has(code) ? ` (${code})` : '';
-  throw new Error(`OpenAI API gaf HTTP ${response.status}${reason}.`);
+};
+
+async function research() {
+  const limits = new Set([
+    'invalid_api_key', 'insufficient_permissions', 'insufficient_quota', 'model_not_found',
+    'unsupported_country_region_territory', 'rate_limit_exceeded', 'billing_hard_limit_reached',
+  ]);
+  for (const wait of [0, 15_000, 30_000]) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    const response = await fetch('https://api.openai.com/v1/responses', {
+      ...request, signal: AbortSignal.timeout(180_000),
+    });
+    if (response.ok) return response.json();
+    const details = await response.json().catch(() => null);
+    const code = details?.error?.code;
+    const type = details?.error?.type;
+    const reason = limits.has(code) ? code : limits.has(type) ? type : '';
+    if (response.status === 429 && !['insufficient_quota', 'billing_hard_limit_reached'].includes(reason) && wait !== 30_000) {
+      console.log('OpenAI geeft HTTP 429. Tijdelijke limiet wordt opnieuw gecontroleerd.');
+      continue;
+    }
+    throw new Error(`OpenAI API gaf HTTP ${response.status}${reason ? ` (${reason})` : ''}.`);
+  }
 }
-const result = await response.json();
+
+const result = await research();
 if (result.status !== 'completed') throw new Error(`Onderzoek niet voltooid: ${result.status}.`);
 const searched = new Set(result.output.flatMap((item) => [
   ...(item.action?.sources ?? []).map((source) => source.url),
