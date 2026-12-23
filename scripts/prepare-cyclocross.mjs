@@ -1,7 +1,11 @@
 import { mkdir, readdir, writeFile, appendFile } from 'node:fs/promises';
 
 const timeZone = 'Europe/Brussels';
-const day = new Intl.DateTimeFormat('sv-SE', { timeZone }).format(new Date());
+const parts = new Intl.DateTimeFormat('en-GB', {
+  timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+}).formatToParts(new Date());
+const dateParts = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+const day = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
 const edition = process.env.EDITION;
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
@@ -20,7 +24,8 @@ if (!apiKey) throw new Error('Repository secret OPENAI_API_KEY ontbreekt.');
 
 const field = { type: 'string' };
 const properties = {
-  slug: field, title: field, summary: field, photo: field, photoSubject: field,
+  title: field, summary: field, photo: field, photoSubject: field, raceDate: field, raceLocation: field,
+  raceCategory: { type: 'string', enum: ['', 'vrouwen', 'mannen'] },
   paragraphs: { type: 'array', items: field },
   sources: {
     type: 'array',
@@ -32,8 +37,8 @@ const properties = {
 };
 
 const assignment = edition === 'daily'
-  ? `Zoek maximaal drie verschillende opvallende, betrouwbaar bevestigde feiten uit de veldritwereld en rangschik ze op geschiktheid. Schrijf per kandidaat een kort oorspronkelijk Nederlands nieuwsartikel, geen wedstrijdverslag. Eén geschikt artikel wordt gepubliceerd. Bij weinig actueel nieuws mag het een onderbouwd historisch feit zijn. Slug: veldritfeit-${day}-onderwerp.`
-  : 'Controleer de internationale UCI-veldritkalender en definitieve resultaten van de afgelopen zeven dagen. Schrijf maximaal vier nieuwe Nederlandstalige verslagen, per wedstrijd afzonderlijk voor elitevrouwen en elitemannen. Begin bij de recentste nog niet gepubliceerde wedstrijden. Slug: jjjj-mm-dd-locatie-elite-vrouwen of jjjj-mm-dd-locatie-elite-mannen, met de echte wedstrijddatum.';
+  ? `Zoek maximaal drie verschillende opvallende, betrouwbaar bevestigde feiten uit de veldritwereld en rangschik ze op geschiktheid. Schrijf per kandidaat een kort oorspronkelijk Nederlands nieuwsartikel, geen wedstrijdverslag. Eén geschikt artikel wordt gepubliceerd. Bij weinig actueel nieuws mag het een onderbouwd historisch feit zijn. Vul raceDate, raceLocation en raceCategory in met lege tekst.`
+  : 'Controleer de internationale UCI-veldritkalender en definitieve resultaten van de afgelopen zeven dagen. Schrijf maximaal vier nieuwe Nederlandstalige verslagen, per wedstrijd afzonderlijk voor elitevrouwen en elitemannen. Begin bij de recentste nog niet gepubliceerde wedstrijden. Vul raceDate met de echte wedstrijddatum als JJJJ-MM-DD, raceLocation met de plaatsnaam en raceCategory met vrouwen of mannen. Gebruik alleen wedstrijden vanaf 23 december 2026.';
 
 const request = {
   method: 'POST',
@@ -155,15 +160,28 @@ async function readPhoto(page, subject, headers) {
   return { bytes, extension, artist: safeText(artist), license, licenseUrl, title: page.title };
 }
 
+function slugify(value) {
+  return normalizeName(value).split(' ').join('-').slice(0, 75).replace(/-$/, '');
+}
+
 const written = [];
 const candidates = JSON.parse(message.text).articles;
-console.log(`${candidates.length} bronkandidaat/kandidaten gevonden.`);
+console.log(`${candidates.length} bronkandidaat/kandidaten gevonden voor ${day}.`);
 for (const article of candidates.slice(0, edition === 'daily' ? 3 : 4)) {
-  const { slug } = article;
-  const slugPattern = edition === 'daily'
-    ? new RegExp(`^veldritfeit-${day}-[a-z0-9]+(?:-[a-z0-9]+)*$`)
-    : /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*-elite-(vrouwen|mannen)$/;
-  if (slug.length > 120 || !slugPattern.test(slug) || existing.includes(slug + '.mdoc') || written.includes(slug)) continue;
+  const { raceDate, raceLocation, raceCategory } = article;
+  const location = slugify(raceLocation);
+  const titleSlug = slugify(article.title);
+  if (!titleSlug) continue;
+  if (edition === 'races' && (!/^\d{4}-\d{2}-\d{2}$/.test(raceDate) ||
+      raceDate < '2026-12-23' || raceDate > day || !location || !['vrouwen', 'mannen'].includes(raceCategory))) {
+    console.log('Wedstrijdkandidaat overgeslagen: ontbrekende of ongeldige wedstrijdgegevens.');
+    continue;
+  }
+  const slug = edition === 'daily' ? `veldritfeit-${day}-${titleSlug}` : `${raceDate}-${location}-elite-${raceCategory}`;
+  if (existing.includes(slug + '.mdoc') || written.includes(slug)) {
+    console.log(`Kandidaat ${slug} is al gepubliceerd.`);
+    continue;
+  }
 
   const sources = [...new Map(article.sources.filter(({ url }) =>
     /^https:\/\/[^\s()[\]<>]+$/.test(url) && searched.has(canonicalUrl(url)),
