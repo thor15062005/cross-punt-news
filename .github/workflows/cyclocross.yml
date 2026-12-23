@@ -15,6 +15,10 @@ on:
           - daily
           - races
         required: true
+      allow_second_daily_article:
+        description: Eenmalige testpublicatie op een dag met bestaand veldritartikel
+        type: boolean
+        default: false
       publish:
         description: Publiceer de resultaten naar main
         type: boolean
@@ -45,7 +49,7 @@ jobs:
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+          ALLOW_SECOND_DAILY: ${{ github.event_name == 'workflow_dispatch' && (inputs.allow_second_daily_article || !inputs.publish) }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '0 18 * * *' && 'daily' || 'races') }}
         run: node scripts/prepare-cyclocross.mjs
       - if: steps.prepare.outputs.prepared == 'true'
@@ -77,7 +81,7 @@ jobs:
           path: generated-cyclocross
       - name: Controleer bestanden en productiebuild
         env:
-          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+          ALLOW_SECOND_DAILY: ${{ github.event_name == 'workflow_dispatch' && (inputs.allow_second_daily_article || !inputs.publish) }}
         run: |
           node scripts/install-cyclocross.mjs
           npm ci --no-audit

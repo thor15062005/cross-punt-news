@@ -9,7 +9,9 @@ const site = 'https://cross-punt-news.vercel.app';
 if (!['daily', 'races'].includes(edition)) throw new Error('Onbekende rubriek.');
 
 const existing = (await readdir('content/articles')).filter((name) => name.endsWith('.mdoc'));
-if (edition === 'daily' && process.env.PREVIEW !== 'true' && existing.some((name) => name.startsWith(`veldritfeit-${day}-`))) {
+const dailyCount = existing.filter((name) => name.startsWith(`veldritfeit-${day}-`)).length;
+const dailyLimit = process.env.ALLOW_SECOND_DAILY === 'true' ? 2 : 1;
+if (edition === 'daily' && dailyCount >= dailyLimit) {
   console.log('Voor deze datum bestaat al een veldritartikel.');
   process.exit(0);
 }

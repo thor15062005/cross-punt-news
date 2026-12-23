@@ -21,7 +21,8 @@ for (const slug of slugs) {
   if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
     throw new Error('Onbekend artikeltype.');
   }
-  if (daily && process.env.PREVIEW !== 'true' && [...current].some((name) => name.startsWith(`veldritfeit-${daily[1]}-`))) continue;
+  const dailyLimit = process.env.ALLOW_SECOND_DAILY === 'true' ? 2 : 1;
+  if (daily && [...current].filter((name) => name.startsWith(`veldritfeit-${daily[1]}-`)).length >= dailyLimit) continue;
 
   const name = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
   const source = `${root}/articles/${article}`;
