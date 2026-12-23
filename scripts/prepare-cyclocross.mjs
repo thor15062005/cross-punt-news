@@ -15,7 +15,8 @@ if (edition === 'daily' && dailyCount >= dailyLimit) {
   console.log('Voor deze datum bestaat al een veldritartikel.');
   process.exit(0);
 }
-if (!process.env.OPENAI_API_KEY) throw new Error('Repository secret OPENAI_API_KEY ontbreekt.');
+const apiKey = process.env.OPENAI_API_KEY?.trim();
+if (!apiKey) throw new Error('Repository secret OPENAI_API_KEY ontbreekt.');
 
 const field = { type: 'string' };
 const properties = {
@@ -36,7 +37,7 @@ const assignment = edition === 'daily'
 
 const response = await fetch('https://api.openai.com/v1/responses', {
   method: 'POST',
-  headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'content-type': 'application/json' },
+  headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
   body: JSON.stringify({
     model: 'gpt-5.4',
     store: false,
@@ -54,7 +55,13 @@ const response = await fetch('https://api.openai.com/v1/responses', {
   }),
   signal: AbortSignal.timeout(480_000),
 });
-if (!response.ok) throw new Error(`OpenAI API gaf HTTP ${response.status}.`);
+if (!response.ok) {
+  const details = await response.json().catch(() => null);
+  const knownCodes = new Set(['invalid_api_key', 'insufficient_permissions', 'insufficient_quota', 'model_not_found', 'unsupported_country_region_territory']);
+  const code = details?.error?.code;
+  const reason = knownCodes.has(code) ? ` (${code})` : '';
+  throw new Error(`OpenAI API gaf HTTP ${response.status}${reason}.`);
+}
 const result = await response.json();
 if (result.status !== 'completed') throw new Error(`Onderzoek niet voltooid: ${result.status}.`);
 const searched = new Set(result.output.flatMap((item) => [
