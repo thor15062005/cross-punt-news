@@ -48,7 +48,8 @@ jobs:
       - id: prepare
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           ALLOW_SECOND_DAILY: ${{ github.event_name == 'workflow_dispatch' && (inputs.allow_second_daily_article || !inputs.publish) }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '0 18 * * *' && 'daily' || 'races') }}
         run: node scripts/prepare-cyclocross.mjs
