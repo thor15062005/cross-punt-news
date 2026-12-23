@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { getArticles } from '@/lib/content';
+import { getEditorialArticles } from '@/lib/content';
 
 export default async function HomePage() {
-  const [lead, ...rest] = (await getArticles()).slice(0, 3);
+  const [lead, ...rest] = (await getEditorialArticles()).slice(0, 3);
 
   return (
     <>

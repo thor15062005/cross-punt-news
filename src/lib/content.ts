@@ -16,6 +16,11 @@ export async function getArticles() {
     .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || a.slug.localeCompare(b.slug));
 }
 
+export async function getEditorialArticles() {
+  const articles = await getArticles();
+  return articles.filter((article) => article.category !== 'Wedstrijdverslagen');
+}
+
 export async function getArticleBySlug(slug: string) {
   const entry = await posts.read(slug, { resolveLinkedFiles: false });
   return entry ? toArticle(slug, entry) : null;
