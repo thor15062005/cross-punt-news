@@ -1,0 +1,42 @@
+import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+
+const root = 'generated-cyclocross';
+const site = 'https://cross-punt-news.vercel.app';
+const slugs = JSON.parse(await readFile(`${root}/manifest.json`, 'utf8'));
+if (!Array.isArray(slugs) || !slugs.length || slugs.length > 4 || new Set(slugs).size !== slugs.length) {
+  throw new Error('Ongeldig publicatiemanifest.');
+}
+
+const imageNames = await readdir(`${root}/images`);
+const current = new Set(await readdir('content/articles'));
+const installed = [];
+
+for (const slug of slugs) {
+  if (typeof slug !== 'string' || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error('Ongeldige artikelslug.');
+  }
+  const article = slug + '.mdoc';
+  if (current.has(article)) continue;
+  const daily = slug.match(/^veldritfeit-(\d{4}-\d{2}-\d{2})-/);
+  if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
+    throw new Error('Onbekend artikeltype.');
+  }
+  if (daily && process.env.PREVIEW !== 'true' && [...current].some((name) => name.startsWith(`veldritfeit-${daily[1]}-`))) continue;
+
+  const name = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
+  const source = `${root}/articles/${article}`;
+  if (!name || (await stat(source)).size > 50_000 || (await stat(`${root}/images/${name}`)).size > 10 * 1024 * 1024) {
+    throw new Error('Artikel of foto overschrijdt de publicatievoorwaarden.');
+  }
+  const text = await readFile(source, 'utf8');
+  const category = daily ? 'Nieuws' : 'Wedstrijdverslagen';
+  if (!text.includes(`\ncategory: ${category}\n`) || !text.includes(`\nhero: ${site}/images/${name}\n`) ||
+      !text.includes('https://commons.wikimedia.org/wiki/') || !text.includes('creativecommons.org/licenses/')) {
+    throw new Error('Rubriek, omslag of fotovermelding ontbreekt.');
+  }
+  await copyFile(source, `content/articles/${article}`);
+  await copyFile(`${root}/images/${name}`, `public/images/${name}`);
+  current.add(article);
+  installed.push({ slug, name, section: daily ? '/articles' : '/wedstrijdverslagen' });
+}
+await writeFile(`${root}/installed.json`, JSON.stringify(installed));

@@ -1,0 +1,96 @@
+name: Publiceer veldritnieuws
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+      timezone: Europe/Brussels
+    - cron: '17 * * * *'
+      timezone: Europe/Brussels
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: Rubriek
+        type: choice
+        options:
+          - daily
+          - races
+        required: true
+      publish:
+        description: Publiceer de resultaten naar main
+        type: boolean
+        default: false
+
+concurrency:
+  group: cyclocross-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CYCLOCROSS_CLOUD_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      prepared: ${{ steps.prepare.outputs.prepared }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: prepare
+        name: Zoek bronnen, schrijf artikels en controleer foto’s
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+          EDITION: ${{ inputs.edition || (github.event.schedule == '0 18 * * *' && 'daily' || 'races') }}
+        run: node scripts/prepare-cyclocross.mjs
+      - if: steps.prepare.outputs.prepared == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyclocross-content
+          path: generated-cyclocross/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.prepared == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: cyclocross-content
+          path: generated-cyclocross
+      - name: Controleer bestanden en productiebuild
+        env:
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
+        run: |
+          node scripts/install-cyclocross.mjs
+          npm ci --no-audit
+          npm run build
+      - name: Publiceer via GitHub
+        if: github.event_name == 'schedule' || inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- content/articles public/images
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified cyclocross articles'
+          gh auth setup-git --hostname github.com
+          git push origin HEAD:main
+          node scripts/check-cyclocross-live.mjs
