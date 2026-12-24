@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import ArticleCard, { ArticleDate, ArticleImage } from '@/components/article-card';
 import { CalendarPreview } from '@/components/race-calendar';
+import { StandingsPreview } from '@/components/standings';
 import SiteFrame from '@/components/site-frame';
 import { getArticles, getRaceReports } from '@/lib/content';
+
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const articles = await getArticles();
@@ -56,6 +59,7 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+        <StandingsPreview />
         <CalendarPreview />
       </main>
     </SiteFrame>
