@@ -60,10 +60,10 @@ export async function getStandings() {
         return ranking;
       }));
       if (women.date !== men.date || women.round !== men.round) throw new Error('Verschillende wedstrijddagen');
-      return { ...competition, women, men };
+      return { ...competition, women, men, fetched: true };
     } catch (error) {
       console.warn(competition.id, 'Opgeslagen tussenstand gebruikt', String(error));
-      return { ...competition, ...saved };
+      return { ...competition, ...saved, fetched: false };
     }
   }));
 }
