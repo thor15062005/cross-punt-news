@@ -65,10 +65,19 @@ class Calendar(HTMLParser):
 
 
 def load(season, category):
-    url = f'https://cyclocross24.com/nl/calendar/{season}/{category}/'
-    html = subprocess.check_output(
-        ['curl', '-fsSL', '--retry', '2', '--max-time', '30', url], text=True
-    )
+    for language in ('nl/', ''):
+        url = f'https://cyclocross24.com/{language}calendar/{season}/{category}/'
+        response = subprocess.run(
+            ['curl', '-fsSL', '--retry', '2', '--max-time', '30',
+             '--user-agent', 'CrossPuntCalendar/1.0 (+https://cross-punt-news.vercel.app/kalender)', url],
+            text=True, capture_output=True
+        )
+        if response.returncode == 0:
+            html = response.stdout
+            break
+        print(f'{url}: {response.stderr.strip()}')
+    else:
+        raise RuntimeError(f'Could not retrieve {category} calendar')
     if f'/calendar/{season}/' not in html:
         raise ValueError(f'Unexpected season at {url}')
     parser = Calendar()
@@ -76,6 +85,11 @@ def load(season, category):
     parser.close()
     if not parser.races:
         raise ValueError(f'Empty calendar at {url}')
+    if not language and TARGET.exists():
+        previous = json.loads(TARGET.read_text())
+        names = {event[label]['id']: event['name'] for event in previous['events']
+                 for label in ('women', 'men') if label in event}
+        return {(names.get(row['id'], key[0]), *key[1:]): row for key, row in parser.races.items()}
     return parser.races
 
 
