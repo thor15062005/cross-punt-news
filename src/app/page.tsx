@@ -44,6 +44,10 @@ export default async function HomePage() {
             </aside>
           </section>
         )}
+        <Link className="quiz-link" href="/quiz">
+          <h2>Veldritquiz</h2>
+          <span>Speel de quiz <span aria-hidden="true">→</span></span>
+        </Link>
         {moreReports.length > 0 && (
           <section className="reports" aria-labelledby="latest-race-reports">
             <div className="section-header">

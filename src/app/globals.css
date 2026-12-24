@@ -304,3 +304,47 @@ img { display: block; max-width: 100%; }
   .ranking th, .ranking td { padding: 10px 8px; }
   .ranking th:first-child { width: 30px; }
 }
+
+.quiz-link, .quiz-game, .quiz-sidebar { background: #f3f5f7; }
+.quiz-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  padding: 18px 24px;
+  background: var(--ink);
+  color: white;
+  border-left: 6px solid var(--yellow);
+}
+.quiz-link h2, .quiz-sidebar h2 { font-size: 28px; }
+.quiz-link > span { color: var(--yellow); font-weight: bold; }
+.quiz-link:hover > span, .quiz-sidebar a:hover { text-decoration: underline; }
+.quiz-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 32px; align-items: start; }
+.quiz-date, .quiz-progress { color: var(--muted); font-weight: bold; font-size: 15px; }
+.quiz-race { font-size: clamp(32px, 4vw, 48px); margin: 8px 0 24px; }
+.quiz-game, .quiz-sidebar { padding: clamp(18px, 3vw, 32px); }
+.quiz-game { border-top: 5px solid var(--yellow); }
+.quiz-game h2 { font-size: clamp(26px, 3vw, 36px); margin: 14px 0 24px; }
+.quiz-answers, .quiz-sidebar nav { display: grid; gap: 10px; }
+.quiz-answers button, .quiz-next {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  text-align: left;
+  font-weight: bold;
+}
+.quiz-answers button:enabled:hover { border-color: var(--ink); }
+.quiz-answers button:disabled { cursor: default; }
+.quiz-answers .correct { background: #d3efde; border-color: #20734a; }
+.quiz-answers .incorrect { background: #ffe2dd; border-color: #b43729; }
+.quiz-feedback, .quiz-sidebar p { margin-top: 14px; line-height: 1.5; }
+.quiz-next { margin-top: 18px; background: var(--yellow); border: none; }
+.quiz-sidebar section + nav { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.quiz-sidebar a { padding-block: 4px; }
+.quiz-sidebar a[aria-current] { font-weight: bold; }
+@media (max-width: 800px) {
+  .quiz-layout { grid-template-columns: 1fr; }
+  .quiz-link { padding: 16px; }
+  .quiz-link > span { font-size: 14px; }
+}
