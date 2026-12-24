@@ -1,106 +1,61 @@
 import Link from 'next/link';
-import ArticleCard from '@/components/article-card';
+import ArticleCard, { ArticleDate, ArticleImage } from '@/components/article-card';
+import SiteFrame from '@/components/site-frame';
 import { getArticles, getRaceReports } from '@/lib/content';
 
 export default async function HomePage() {
   const articles = await getArticles();
-  const [lead, ...rest] = articles.filter((article) => article.category !== 'Wedstrijdverslagen').slice(0, 3);
-  const recentRaceReports = getRaceReports(articles).slice(0, 2);
+  const reports = getRaceReports(articles);
+  const editorial = articles.filter((article) => article.category !== 'Wedstrijdverslagen');
+  const lead = reports[0] ?? editorial[0];
+  const headlines = [reports[1], ...editorial.slice(0, 2), ...reports.slice(2), ...editorial.slice(2)]
+    .filter((article) => article && article.slug !== lead?.slug && article.hero)
+    .slice(0, 4);
+  const moreReports = reports.filter((report) =>
+    report.slug !== lead?.slug && !headlines.some((article) => article.slug === report.slug)
+  );
 
   return (
-    <>
-      <header className="site-header">
-        <div className="container site-header-inner">
-          <Link href="/" className="brand" aria-label="Cross Punt home">
-            <img src="/brand/logo.svg" alt="Cross Punt logo" className="brand-mark" />
-            <span className="brand-text">Cross Punt</span>
-          </Link>
-          <nav className="site-nav" aria-label="Hoofdnavigatie">
-            <Link href="/">Home</Link>
-            <Link href="/articles">Artikelen</Link>
-            <Link href="/wedstrijdverslagen">Wedstrijdverslagen</Link>
-            <Link href="/about">Over ons</Link>
-            {process.env.NODE_ENV === 'development' && <Link href="/keystatic">Keystatic</Link>}
-          </nav>
-        </div>
-      </header>
-
-      <main>
-        <section className="hero">
-          <div className="container hero-shell">
-            <div>
-              <p className="eyebrow">Media, technologie & urban life</p>
-              <h1 className="display">Nieuws dat waarde toevoegt.</h1>
-              <p className="lede">
-                Cross Punt volgt de veranderingen in onze digitale samenleving: van AI en nieuwsproductie tot de lokale economie van vertrouwen.
-              </p>
-              <Link href="/articles" className="primary-action">Bekijk alle artikelen</Link>
-            </div>
-            <div className="hero-visual" aria-label="Nieuwsbeeld" />
-          </div>
-        </section>
-
-        {rest.length > 0 && <section className="page-shell">
-          <div className="container">
+    <SiteFrame articles={articles}>
+      <main className="container home">
+        <h1 className="visually-hidden">Cross Punt | Veldritnieuws</h1>
+        {lead && (
+          <section className="front-page" aria-label="Veldritnieuws">
+            <Link href={`/articles/${lead.slug}`} className="lead">
+              <ArticleImage article={lead} priority />
+              <div className="lead-copy">
+                <div className="meta"><span>{lead.category}</span><ArticleDate article={lead} /></div>
+                <h2>{lead.title}</h2>
+              </div>
+            </Link>
+            <aside className="headlines">
+              <h2>Laatste nieuws</h2>
+              {headlines.map((article) => (
+                <Link href={`/articles/${article.slug}`} key={article.slug} className="headline">
+                  <div className="thumbnail"><ArticleImage article={article} /></div>
+                  <div>
+                    <div className="meta"><span>{article.category}</span><ArticleDate article={article} /></div>
+                    <h3>{article.title}</h3>
+                  </div>
+                </Link>
+              ))}
+            </aside>
+          </section>
+        )}
+        {moreReports.length > 0 && (
+          <section className="reports" aria-labelledby="latest-race-reports">
             <div className="section-header">
-              <h2>Featured</h2>
-              <Link href="/articles">Alle verhalen</Link>
+              <h2 id="latest-race-reports">Meer wedstrijdverslagen</h2>
+              <Link href="/wedstrijdverslagen">Alle verslagen <span aria-hidden="true">→</span></Link>
             </div>
-
-            <div className="grid grid-3">
-              {rest.map((article) => (
+            <div className="grid">
+              {moreReports.slice(0, 3).map((article) => (
                 <ArticleCard key={article.slug} article={article} />
               ))}
-            </div>
-          </div>
-        </section>}
-
-        {lead && <section className="page-shell">
-          <div className="container">
-            <div className="section-header">
-              <h2>Vandaag bij Cross Punt</h2>
-            </div>
-
-            <div className="article-card">
-              <div className="article-card-image" style={{ backgroundImage: `url(${lead.hero})` }} />
-              <div className="article-card-body">
-                <div className="meta">
-                  <span>{lead.category}</span>
-                  <span>{lead.publishedAt}</span>
-                  <span>{lead.readTime} min</span>
-                </div>
-                <h3>
-                  <Link href={`/articles/${lead.slug}`}>{lead.title}</Link>
-                </h3>
-                <p>{lead.excerpt}</p>
-              </div>
-            </div>
-          </div>
-        </section>}
-        {recentRaceReports.length > 0 && (
-          <section className="page-shell" aria-labelledby="latest-race-reports">
-            <div className="container">
-              <div className="section-header">
-                <h2 id="latest-race-reports">Recente wedstrijdverslagen</h2>
-                <Link href="/wedstrijdverslagen">Alle wedstrijdverslagen</Link>
-              </div>
-
-              <div className="grid grid-2">
-                {recentRaceReports.map((article) => (
-                  <ArticleCard key={article.slug} article={article} />
-                ))}
-              </div>
             </div>
           </section>
         )}
       </main>
-
-      <footer className="footer">
-        <div className="container footer-inner">
-          <span>© 2026 Cross Punt</span>
-          <span>De toekomst van nieuws, lokaal en duidelijk.</span>
-        </div>
-      </footer>
-    </>
+    </SiteFrame>
   );
 }

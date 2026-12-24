@@ -1,9 +1,11 @@
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-700-italic.css';
 import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Cross Punt',
-  description: 'Nieuwsmagazine over technologie, media en de stedelijke toekomst.',
+  description: 'Veldritnieuws, wedstrijdverslagen en verhalen over de renners bij Cross Punt.',
   icons: {
     icon: '/brand/logo.svg'
   }

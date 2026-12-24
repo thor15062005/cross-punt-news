@@ -13,7 +13,6 @@ export default async function RaceReportsPage() {
   return (
     <ArticleOverview
       title="Wedstrijdverslagen"
-      description="Verslagen van UCI-veldritten bij de elitevrouwen en elitemannen."
       articles={articles}
     />
   );
