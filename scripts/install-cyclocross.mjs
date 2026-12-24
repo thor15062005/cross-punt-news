@@ -1,13 +1,15 @@
 import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { installResults } from './calendar-results.mjs';
 
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
 const slugs = JSON.parse(await readFile(`${root}/manifest.json`, 'utf8'));
-if (!Array.isArray(slugs) || !slugs.length || slugs.length > 4 || new Set(slugs).size !== slugs.length) {
+const results = JSON.parse(await readFile(`${root}/results.json`, 'utf8'));
+if (!Array.isArray(slugs) || slugs.length > 4 || new Set(slugs).size !== slugs.length) {
   throw new Error('Ongeldig publicatiemanifest.');
 }
 
-const imageNames = await readdir(`${root}/images`);
+const imageNames = slugs.length ? await readdir(`${root}/images`) : [];
 const current = new Set(await readdir('content/articles'));
 const installed = [];
 
@@ -40,4 +42,5 @@ for (const slug of slugs) {
   current.add(article);
   installed.push({ slug, name, section: daily ? '/articles' : '/wedstrijdverslagen' });
 }
+await installResults(results);
 await writeFile(`${root}/installed.json`, JSON.stringify(installed));
