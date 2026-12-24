@@ -5,8 +5,6 @@ import { StandingsPreview } from '@/components/standings';
 import SiteFrame from '@/components/site-frame';
 import { getArticles, getRaceReports } from '@/lib/content';
 
-export const revalidate = 3600;
-
 export default async function HomePage() {
   const articles = await getArticles();
   const reports = getRaceReports(articles);

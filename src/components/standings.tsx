@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getStandings, source, type Category, type Competition, type Ranking } from '@/lib/standings';
+import { standings, source, type Category, type Competition, type Ranking } from '@/lib/standings';
 
 const dateFormat = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const categories = { women: 'Vrouwen', men: 'Mannen' } as const;
@@ -12,8 +12,7 @@ function Round({ ranking }: { ranking: Ranking }) {
   );
 }
 
-export async function StandingsPreview() {
-  const standings = await getStandings();
+export function StandingsPreview() {
   return (
     <section className="reports" aria-labelledby="standings-heading">
       <div className="section-header">
@@ -69,13 +68,12 @@ function RankingTable({ competition, category, ranking }: {
           ))}
         </tbody>
       </table>
-      <a className="ranking-source" href={source(competition.id, category)}>Bron Cyclocross24 · {label}</a>
+      <a className="ranking-source" href={source(competition.id, category, ranking.round)}>Bron {ranking.round <= 5 ? 'Cyclocross24' : competition.title} · {label}</a>
     </div>
   );
 }
 
-export default async function Standings() {
-  const standings = await getStandings();
+export default function Standings() {
   return (
     <>
       <nav className="calendar-months" aria-label="Kies een klassement">
