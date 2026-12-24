@@ -6,6 +6,8 @@ import Markdoc from '@markdoc/markdoc';
 import React from 'react';
 import { getArticles, getArticleBySlug } from '@/lib/content';
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return (await getArticles()).map((article) => ({ slug: article.slug }));
 }
