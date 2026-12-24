@@ -21,6 +21,16 @@ export async function getEditorialArticles() {
   return articles.filter((article) => article.category !== 'Wedstrijdverslagen');
 }
 
+export function getRaceReports(articles: Awaited<ReturnType<typeof getArticles>>) {
+  // Automated report slugs start with the race date, including for later publications.
+  const raceDate = (article: (typeof articles)[number]) =>
+    article.slug.match(/^\d{4}-\d{2}-\d{2}(?=-)/)?.[0] ?? article.publishedAt ?? '';
+
+  return articles
+    .filter((article) => article.category === 'Wedstrijdverslagen')
+    .sort((a, b) => raceDate(b).localeCompare(raceDate(a)));
+}
+
 export async function getArticleBySlug(slug: string) {
   const entry = await posts.read(slug, { resolveLinkedFiles: false });
   return entry ? toArticle(slug, entry) : null;

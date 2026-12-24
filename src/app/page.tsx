@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import ArticleCard from '@/components/article-card';
-import { getArticles } from '@/lib/content';
+import { getArticles, getRaceReports } from '@/lib/content';
 
 export default async function HomePage() {
   const articles = await getArticles();
   const [lead, ...rest] = articles.filter((article) => article.category !== 'Wedstrijdverslagen').slice(0, 3);
-  const recentRaceReports = articles.filter((article) => article.category === 'Wedstrijdverslagen').slice(0, 2);
+  const recentRaceReports = getRaceReports(articles).slice(0, 2);
 
   return (
     <>

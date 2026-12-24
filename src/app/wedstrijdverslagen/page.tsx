@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import ArticleOverview from '@/components/article-overview';
-import { getArticles } from '@/lib/content';
+import { getArticles, getRaceReports } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Wedstrijdverslagen | Cross Punt',
@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RaceReportsPage() {
-  const articles = (await getArticles()).filter((article) => article.category === 'Wedstrijdverslagen');
+  const articles = getRaceReports(await getArticles());
 
   return (
     <ArticleOverview
