@@ -1,0 +1,2661 @@
+{
+  "season": "2026-2027",
+  "events": [
+    {
+      "name": "Australisch Kampioenschap Ballarat",
+      "country": "AU",
+      "class": "CN",
+      "women": {
+        "date": "2026-08-15",
+        "id": 18164,
+        "winner": "Fiona Morris"
+      },
+      "men": {
+        "date": "2026-08-15",
+        "id": 18163,
+        "winner": "Garry Millburn"
+      }
+    },
+    {
+      "name": "Chileens Kampioenschap Santiago",
+      "country": "CL",
+      "class": "CN",
+      "women": {
+        "date": "2026-08-22",
+        "id": 18864,
+        "winner": "Maria Fernanda Castro Gonzalez"
+      },
+      "men": {
+        "date": "2026-08-22",
+        "id": 18863,
+        "winner": "Patricio Campbell Vilches"
+      }
+    },
+    {
+      "name": "Nieuw-Zeelands Kampioenschap Taupo",
+      "country": "NZ",
+      "class": "CN",
+      "women": {
+        "date": "2026-08-30",
+        "id": 18170,
+        "winner": "Sonia Foote"
+      },
+      "men": {
+        "date": "2026-08-30",
+        "id": 18169,
+        "winner": "Jacob Turner"
+      }
+    },
+    {
+      "name": "Canmore",
+      "country": "CA",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-12",
+        "id": 18174,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-09-12",
+        "id": 18173,
+        "winner": "Rhett Bates"
+      }
+    },
+    {
+      "name": "International Cyclo-Cross Bad Salzdetfurth #1",
+      "country": "DE",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-19",
+        "id": 18178,
+        "winner": "Denise Betsema"
+      },
+      "men": {
+        "date": "2026-09-19",
+        "id": 18177,
+        "winner": "Yordi Corsus"
+      }
+    },
+    {
+      "name": "Trek USCX #1 - Rochester Cyclocross",
+      "country": "US",
+      "class": "C1",
+      "women": {
+        "date": "2026-09-19",
+        "id": 18182,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-09-19",
+        "id": 18181,
+        "winner": "Miles Mattern"
+      }
+    },
+    {
+      "name": "International Cyclo-Cross Bad Salzdetfurth #2",
+      "country": "DE",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-20",
+        "id": 18186,
+        "winner": "Denise Betsema"
+      },
+      "men": {
+        "date": "2026-09-20",
+        "id": 18185,
+        "winner": "Yordi Corsus"
+      }
+    },
+    {
+      "name": "Trek USCX #2 - Rochester Cyclocross",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-20",
+        "id": 18190,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-09-20",
+        "id": 18189,
+        "winner": "Tofik Beshir"
+      }
+    },
+    {
+      "name": "Breizh CX Tour - Quimper Kerustum",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-26",
+        "id": 18194,
+        "winner": "Alexandra Valade"
+      },
+      "men": {
+        "date": "2026-09-26",
+        "id": 18193,
+        "winner": "Matéo Jot"
+      }
+    },
+    {
+      "name": "Cyclocross UC Dippach",
+      "country": "LU",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-26",
+        "id": 18198,
+        "winner": "Marie Schreiber"
+      },
+      "men": {
+        "date": "2026-09-26",
+        "id": 18197,
+        "winner": "Wout Janssen"
+      }
+    },
+    {
+      "name": "Trek USCX #3 - Virginia's Blue Ridge Go Cross",
+      "country": "US",
+      "class": "C1",
+      "women": {
+        "date": "2026-09-26",
+        "id": 18202,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-09-26",
+        "id": 18201,
+        "winner": "Tofik Beshir"
+      }
+    },
+    {
+      "name": "Breizh CX Tour - Caudan",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-27",
+        "id": 18206,
+        "winner": "Alexandra Valade"
+      },
+      "men": {
+        "date": "2026-09-27",
+        "id": 18205,
+        "winner": "Quentin Navarro"
+      }
+    },
+    {
+      "name": "Kleeberg Cross Mechelen",
+      "country": "NL",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-27",
+        "id": 18210,
+        "winner": "Marie Schreiber"
+      },
+      "men": {
+        "date": "2026-09-27",
+        "id": 18209,
+        "winner": "Wout Janssen"
+      }
+    },
+    {
+      "name": "NoLimited Cup #1 - Levoca",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-27",
+        "id": 18214,
+        "winner": "Tereza Tvaruzková"
+      },
+      "men": {
+        "date": "2026-09-27",
+        "id": 18213,
+        "winner": "Michal Sichta"
+      }
+    },
+    {
+      "name": "Radcross Illnau",
+      "country": "CH",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-27",
+        "id": 18218,
+        "winner": "Lucia Bramati"
+      },
+      "men": {
+        "date": "2026-09-27",
+        "id": 18217,
+        "winner": "Finn Treudler"
+      }
+    },
+    {
+      "name": "Trek USCX #4 - Virginia's Blue Ridge Go Cross",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-09-27",
+        "id": 18222,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-09-27",
+        "id": 18221,
+        "winner": "Tofik Beshir"
+      }
+    },
+    {
+      "name": "Bauhaus Perlcross",
+      "country": "DE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-03",
+        "id": 18866,
+        "winner": "Denise Betsema"
+      },
+      "men": {
+        "date": "2026-10-03",
+        "id": 18865,
+        "winner": "Michael Vanthourenhout"
+      }
+    },
+    {
+      "name": "Janev Cup #1 - Chynov",
+      "country": "CZ",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-03",
+        "id": 18226,
+        "winner": "Kristyna Zemanová"
+      },
+      "men": {
+        "date": "2026-10-03",
+        "id": 18225,
+        "winner": "Witse Meeussen"
+      }
+    },
+    {
+      "name": "Trek USCX #5 - Charm City Cross",
+      "country": "US",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-03",
+        "id": 18229,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-10-03",
+        "id": 18228,
+        "winner": "Tofik Beshir"
+      }
+    },
+    {
+      "name": "Brumath Bike Festival",
+      "country": "FR",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-04",
+        "id": 18233,
+        "winner": "Denise Betsema"
+      },
+      "men": {
+        "date": "2026-10-04",
+        "id": 18232,
+        "winner": "Giel Lejeune"
+      }
+    },
+    {
+      "name": "Copa de España #1 - Gran Premio Ayuntamiento de Siero",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-04",
+        "id": 18237,
+        "winner": "Sofia Rodriguez Revert"
+      },
+      "men": {
+        "date": "2026-10-04",
+        "id": 18236,
+        "winner": "Raul Mira Bonastre"
+      }
+    },
+    {
+      "name": "GP Citta' di Tarvisio",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-04",
+        "id": 18241,
+        "winner": "Carlotta Borello"
+      },
+      "men": {
+        "date": "2026-10-04",
+        "id": 18240,
+        "winner": "Filippo Grigolini"
+      }
+    },
+    {
+      "name": "Trek USCX #6 - Charm City Cross",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-04",
+        "id": 18245,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-10-04",
+        "id": 18244,
+        "winner": "Tofik Beshir"
+      }
+    },
+    {
+      "name": "Grand Prix Pilsen",
+      "country": "CZ",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-10",
+        "id": 18249,
+        "winner": "Katerina Hladiková"
+      },
+      "men": {
+        "date": "2026-10-10",
+        "id": 18248,
+        "winner": "Krystof Bazant"
+      }
+    },
+    {
+      "name": "Stockholm Cyclocross Weekend Day 1",
+      "country": "SE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-10",
+        "id": 18253,
+        "winner": "Xan Crees"
+      },
+      "men": {
+        "date": "2026-10-10",
+        "id": 18252,
+        "winner": "Thomas Mein"
+      }
+    },
+    {
+      "name": "CX Rivellino Osoppo",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-11",
+        "id": 18261,
+        "winner": "Carlotta Borello"
+      },
+      "men": {
+        "date": "2026-10-11",
+        "id": 18260,
+        "winner": "Stefano Viezzi"
+      }
+    },
+    {
+      "name": "Copa de España #2 - Ciclocross Internacional Xaxancx",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-11",
+        "id": 18257,
+        "winner": "Alexandra Valade"
+      },
+      "men": {
+        "date": "2026-10-11",
+        "id": 18256,
+        "winner": "Miguel Rodriguez Novoa"
+      }
+    },
+    {
+      "name": "HG Cross Dendermonde - Mosselcross",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-11",
+        "id": 18265,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-10-11",
+        "id": 18264,
+        "winner": "Michael Vanthourenhout"
+      }
+    },
+    {
+      "name": "NoLimited Cup #2 - Podbrezova",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-11",
+        "id": 18269,
+        "winner": "Katerina Douderová"
+      },
+      "men": {
+        "date": "2026-10-11",
+        "id": 18268,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "Stockholm Cyclocross Weekend Day 2",
+      "country": "SE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-11",
+        "id": 18273,
+        "winner": "Xan Crees"
+      },
+      "men": {
+        "date": "2026-10-11",
+        "id": 18272,
+        "winner": "Thomas Mein"
+      }
+    },
+    {
+      "name": "Swiss Cyclocross Cup #1 - Radquer Steinmaur",
+      "country": "CH",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-11",
+        "id": 18277,
+        "winner": "Lison Desprez"
+      },
+      "men": {
+        "date": "2026-10-11",
+        "id": 18276,
+        "winner": "Finn Treudler"
+      }
+    },
+    {
+      "name": "Kermiscross Ardooie",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-15",
+        "id": 18281,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-10-15",
+        "id": 18280,
+        "winner": "Gerben Kuypers"
+      }
+    },
+    {
+      "name": "Ciclocrosse de Melgaço",
+      "country": "PT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-17",
+        "id": 18283,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-10-17",
+        "id": 18282,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "HG Cross Meulebeke - Berencross",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-17",
+        "id": 18287,
+        "winner": "Marie Schreiber"
+      },
+      "men": {
+        "date": "2026-10-17",
+        "id": 18286,
+        "winner": "Michael Vanthourenhout"
+      }
+    },
+    {
+      "name": "Janev Cup #2 - Hole Vrchy",
+      "country": "CZ",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-17",
+        "id": 18290,
+        "winner": "Kristyna Zemanová"
+      },
+      "men": {
+        "date": "2026-10-17",
+        "id": 18289,
+        "winner": "Krystof Bazant"
+      }
+    },
+    {
+      "name": "Kings CX - Day 1",
+      "country": "US",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-17",
+        "id": 18293,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-10-17",
+        "id": 18292,
+        "winner": "Andrew Strohmeyer"
+      }
+    },
+    {
+      "name": "Varberg Cyclocross Day 1",
+      "country": "SE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-17",
+        "id": 18297,
+        "winner": "Oda Laforce"
+      },
+      "men": {
+        "date": "2026-10-17",
+        "id": 18296,
+        "winner": "Clément Horny"
+      }
+    },
+    {
+      "name": "VeloCX International CX Race - Day 1",
+      "country": "LT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-17",
+        "id": 18301,
+        "winner": "Loes Sels"
+      },
+      "men": {
+        "date": "2026-10-17",
+        "id": 18300,
+        "winner": "Timothé Gabriel"
+      }
+    },
+    {
+      "name": "Cyclo-cross National Trophy Derby",
+      "country": "GB",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18305,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18304,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "Kings CX - Day 2",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18309,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18308,
+        "winner": "Dylan Haynes"
+      }
+    },
+    {
+      "name": "NoLimited Cup #3 - Trnava",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18313,
+        "winner": "Nadja Heigl"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18312,
+        "winner": "Michal Sichta"
+      }
+    },
+    {
+      "name": "Portugal Cup Cyclo-cross Santo Tirso",
+      "country": "PT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18317,
+        "winner": "Ana Mafalda Sá Santos"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18316,
+        "winner": "Raul Mira Bonastre"
+      }
+    },
+    {
+      "name": "Swiss Cyclocross Cup #2 - Alperosequer Schneisingen",
+      "country": "CH",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18321,
+        "winner": "Lison Desprez"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18320,
+        "winner": "Kevin Kuhn"
+      }
+    },
+    {
+      "name": "Varberg Cyclocross Day 2",
+      "country": "SE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18325,
+        "winner": "Oda Laforce"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18324,
+        "winner": "Clément Horny"
+      }
+    },
+    {
+      "name": "VeloCX International CX Race - Day 2",
+      "country": "LT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18329,
+        "winner": "Antonina Bialek"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18328,
+        "winner": "Timothé Gabriel"
+      }
+    },
+    {
+      "name": "Zoncross Classic Sutrio",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-18",
+        "id": 18333,
+        "winner": "Carlotta Borello"
+      },
+      "men": {
+        "date": "2026-10-18",
+        "id": 18332,
+        "winner": "Gioele Bertolini"
+      }
+    },
+    {
+      "name": "Nacht van Woerden",
+      "country": "NL",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-20",
+        "id": 18337,
+        "winner": "Marie Schreiber"
+      },
+      "men": {
+        "date": "2026-10-20",
+        "id": 18336,
+        "winner": "Joris Nieuwenhuis"
+      }
+    },
+    {
+      "name": "Ciclocrosse Internacional De Vouzela",
+      "country": "PT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18340,
+        "winner": "Ana Mafalda Sá Santos"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18339,
+        "winner": "Rafael Sousa"
+      }
+    },
+    {
+      "name": "Copenhagen Cyclo Cross Clash - Day 1",
+      "country": "DK",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18344,
+        "winner": "Mille Foldager Nielsen"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18343,
+        "winner": "Clément Horny"
+      }
+    },
+    {
+      "name": "Coupe de France Cyclo-Cross #1 - Nommay",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18348,
+        "winner": "Amandine Muller"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18347,
+        "winner": "Aubin Sparfel"
+      }
+    },
+    {
+      "name": "Gran Premio Francesconi Salvirola - Day 1",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18356,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18355,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "Grand Prix Topolcianky",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18360,
+        "winner": "Nadja Heigl"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18359,
+        "winner": "Barnabás Vas"
+      }
+    },
+    {
+      "name": "HG Cross Heerderstrand",
+      "country": "NL",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18353,
+        "winner": "Ceylin Del Carmen Alvarado"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18352,
+        "winner": "Joran Wyseure"
+      }
+    },
+    {
+      "name": "Janev Cup #3 - Rymarov",
+      "country": "CZ",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18364,
+        "winner": "Lucia Bramati"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18363,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "Major Taylor Cross Cup - Day 1",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-24",
+        "id": 18367,
+        "winner": "Alyssa Sarkisov"
+      },
+      "men": {
+        "date": "2026-10-24",
+        "id": 18366,
+        "winner": "Miles Mattern"
+      }
+    },
+    {
+      "name": "Ciclocross Cidade de Vila Real",
+      "country": "PT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18371,
+        "winner": "Ana Mafalda Sá Santos"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18370,
+        "winner": "Rafael Sousa"
+      }
+    },
+    {
+      "name": "Copenhagen Cyclo Cross Clash - Day 2",
+      "country": "DK",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18374,
+        "winner": "Tomke Windelband"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18373,
+        "winner": "Clément Horny"
+      }
+    },
+    {
+      "name": "Coupe de France Cyclo-Cross #2 - Nommay",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18378,
+        "winner": "Célia Gery"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18377,
+        "winner": "Aubin Sparfel"
+      }
+    },
+    {
+      "name": "Gran Premio Francesconi Salvirola - Day 2",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18383,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18382,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "Grand Prix de la Commune de Contern",
+      "country": "LU",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18387,
+        "winner": "Marie Schreiber"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18386,
+        "winner": "Arne Baers"
+      }
+    },
+    {
+      "name": "Litouws Kampioenschap Vilnius",
+      "country": "LT",
+      "class": "CN",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18391,
+        "winner": "Neimante Lauzikaite"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18390,
+        "winner": "Ignas Ambrazas"
+      }
+    },
+    {
+      "name": "Major Taylor Cross Cup - Day 2",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18396,
+        "winner": "Alyssa Sarkisov"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18395,
+        "winner": "Miles Mattern"
+      }
+    },
+    {
+      "name": "Munich Super Cross",
+      "country": "DE",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18892,
+        "winner": "Judith Krahl"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18891,
+        "winner": "Luca Harter"
+      }
+    },
+    {
+      "name": "NoLimited Cup #4 - Topolcianky",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18400,
+        "winner": "Lucia Bramati"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18399,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "Ormaiztegiko Ziklokrossa",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18404,
+        "winner": "Léa Stern"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18403,
+        "winner": "Yorben Lauryssen"
+      }
+    },
+    {
+      "name": "Superprestige Overijse - Vlaamse Druivencross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18408,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18407,
+        "winner": "Michael Vanthourenhout"
+      }
+    },
+    {
+      "name": "Swiss Cyclocross Cup #3 - Radquer Mettmenstetten",
+      "country": "CH",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-25",
+        "id": 18412,
+        "winner": "Rebekka Estermann"
+      },
+      "men": {
+        "date": "2026-10-25",
+        "id": 18411,
+        "winner": "Finn Treudler"
+      }
+    },
+    {
+      "name": "Gran Premio Guerciotti Brembate",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-30",
+        "id": 18416,
+        "winner": "Lucia Bramati"
+      },
+      "men": {
+        "date": "2026-10-30",
+        "id": 18415,
+        "winner": "Gioele Bertolini"
+      }
+    },
+    {
+      "name": "Canadees Kampioenschap Oro-Medonte",
+      "country": "CA",
+      "class": "CN",
+      "women": {
+        "date": "2026-10-31",
+        "id": 18420,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-10-31",
+        "id": 18419,
+        "winner": "Tyler Clark"
+      }
+    },
+    {
+      "name": "Copa de España #3 - Amurrioko Ziklokrossa",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-31",
+        "id": 18426,
+        "winner": "Sofia Rodriguez Revert"
+      },
+      "men": {
+        "date": "2026-10-31",
+        "id": 18425,
+        "winner": "Felipe Orts Lloret"
+      }
+    },
+    {
+      "name": "Cycle-Smart Northampton Cyclocross Day 1",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-31",
+        "id": 18430,
+        "winner": "Lizzy Gunsalus"
+      },
+      "men": {
+        "date": "2026-10-31",
+        "id": 18429,
+        "winner": "Eric Brunner"
+      }
+    },
+    {
+      "name": "Janev Cup #4 - Hlinsko",
+      "country": "CZ",
+      "class": "C2",
+      "women": {
+        "date": "2026-10-31",
+        "id": 18434,
+        "winner": "Barbora Bukovská"
+      },
+      "men": {
+        "date": "2026-10-31",
+        "id": 18433,
+        "winner": "Krystof Bazant"
+      }
+    },
+    {
+      "name": "Cycle-Smart Northampton Cyclocross Day 2",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-01",
+        "id": 18437,
+        "winner": "Lizzy Gunsalus"
+      },
+      "men": {
+        "date": "2026-11-01",
+        "id": 18436,
+        "winner": "Eric Brunner"
+      }
+    },
+    {
+      "name": "Ests Kampioenschap Viljandi",
+      "country": "EE",
+      "class": "CN",
+      "women": {
+        "date": "2026-11-01",
+        "id": 18441,
+        "winner": "Janika Loiv"
+      },
+      "men": {
+        "date": "2026-11-01",
+        "id": 18440,
+        "winner": "Matthias Mottus"
+      }
+    },
+    {
+      "name": "Hardwood Cross",
+      "country": "CA",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-01",
+        "id": 18445,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-11-01",
+        "id": 18444,
+        "winner": "Tyler Clark"
+      }
+    },
+    {
+      "name": "Orduña City Cross",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-01",
+        "id": 18855,
+        "winner": "Sofia Rodriguez Revert"
+      },
+      "men": {
+        "date": "2026-11-01",
+        "id": 18854,
+        "winner": "Felipe Orts Lloret"
+      }
+    },
+    {
+      "name": "Trofeo Citta' Di Firenze",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-01",
+        "id": 18449,
+        "winner": "Giorgia Pellizotti"
+      },
+      "men": {
+        "date": "2026-11-01",
+        "id": 18448,
+        "winner": "Filippo Grigolini"
+      }
+    },
+    {
+      "name": "X2O Trofee Oudenaarde - Koppenbergcross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-01",
+        "id": 18453,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-11-01",
+        "id": 18452,
+        "winner": "Thibau Nys"
+      }
+    },
+    {
+      "name": "Superprestige Middelkerke - Noordzeecross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-05",
+        "id": 18458,
+        "winner": "Aniek van Alphen"
+      },
+      "men": {
+        "date": "2026-11-05",
+        "id": 18457,
+        "winner": "Joran Wyseure"
+      }
+    },
+    {
+      "name": "Lets Kampioenschap Dobele",
+      "country": "LV",
+      "class": "CN",
+      "women": {
+        "date": "2026-11-07",
+        "id": 18897,
+        "winner": "Evelina Ermane Marcenko"
+      },
+      "men": {
+        "date": "2026-11-07",
+        "id": 18896,
+        "winner": "Maris Bogdanovics"
+      }
+    },
+    {
+      "name": "Muskizko Udala Ziklo-Krossa",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-07",
+        "id": 18851,
+        "winner": "Sara Cueto Vega"
+      },
+      "men": {
+        "date": "2026-11-07",
+        "id": 18850,
+        "winner": "Gonzalo Inguanzo Macho"
+      }
+    },
+    {
+      "name": "Pan-Amerikaans Kampioenschap Washington",
+      "country": "US",
+      "class": "CC",
+      "women": {
+        "date": "2026-11-07",
+        "id": 18462,
+        "winner": "Alyssa Sarkisov"
+      },
+      "men": {
+        "date": "2026-11-07",
+        "id": 18461,
+        "winner": "Eric Brunner"
+      }
+    },
+    {
+      "name": "UEC Europees Kampioenschap Zeddam",
+      "country": "NL",
+      "class": "CC",
+      "women": {
+        "date": "2026-11-07",
+        "id": 18467,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-11-08",
+        "id": 18478,
+        "winner": "Thibau Nys"
+      }
+    },
+    {
+      "name": "CX Ciudad de Avila Internacional",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-08",
+        "id": 18471,
+        "winner": "Sara Cueto Vega"
+      },
+      "men": {
+        "date": "2026-11-08",
+        "id": 18470,
+        "winner": "Mario Junquera San Millan"
+      }
+    },
+    {
+      "name": "DCCX",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-08",
+        "id": 18475,
+        "winner": "Lidia Cusack"
+      },
+      "men": {
+        "date": "2026-11-08",
+        "id": 18474,
+        "winner": "Eric Brunner"
+      }
+    },
+    {
+      "name": "Superprestige Niel - Jaarmarktcross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-11",
+        "id": 18482,
+        "winner": "Manon Bakker"
+      },
+      "men": {
+        "date": "2026-11-11",
+        "id": 18481,
+        "winner": "Cameron Mason"
+      }
+    },
+    {
+      "name": "Boulder Cup",
+      "country": "US",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18486,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18485,
+        "winner": "Eric Brunner"
+      }
+    },
+    {
+      "name": "CX de Lévis",
+      "country": "CA",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18494,
+        "winner": "Rafaelle Carrier"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18493,
+        "winner": "Tyler Clark"
+      }
+    },
+    {
+      "name": "Copa de España #4 - G.P Kh7-Dark Cross Les Franqueses",
+      "country": "ES",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18490,
+        "winner": "Alexandra Valade"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18489,
+        "winner": "Gonzalo Inguanzo Macho"
+      }
+    },
+    {
+      "name": "Cyclo-cross Gernelle",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18498,
+        "winner": "Lauriane Duraffourg"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18497,
+        "winner": "Timothé Gabriel"
+      }
+    },
+    {
+      "name": "Janev Cup #5 - Jicin",
+      "country": "CZ",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18502,
+        "winner": "Katerina Hladiková"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18501,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "Lunca Timisului CX",
+      "country": "RO",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18505,
+        "winner": "Jana Czeczinkarova"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18504,
+        "winner": "Zsombor Takács"
+      }
+    },
+    {
+      "name": "Noors Kampioenschap Grønmo",
+      "country": "NO",
+      "class": "CN",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18901,
+        "winner": "Oda Laforce"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18900,
+        "winner": "Kevin Andre Sandli Messel"
+      }
+    },
+    {
+      "name": "Owocowy Przelaj - Laskowice Pomorskie",
+      "country": "PL",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18509,
+        "winner": "Lucia Bramati"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18508,
+        "winner": "Matéo Jot"
+      }
+    },
+    {
+      "name": "Superprestige Merksplas - Aardbeiencross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-14",
+        "id": 18513,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-11-14",
+        "id": 18512,
+        "winner": "Niels Vandeputte"
+      }
+    },
+    {
+      "name": "Boulder Cup",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-15",
+        "id": 18517,
+        "winner": "Sidney Mcgill"
+      },
+      "men": {
+        "date": "2026-11-15",
+        "id": 18516,
+        "winner": "Ivan Sippy"
+      }
+    },
+    {
+      "name": "Dalej Na Pólnoc Rowerem Się Nie Da Wladyslawowo-Cetniewo",
+      "country": "PL",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-15",
+        "id": 18521,
+        "winner": "Lucia Bramati"
+      },
+      "men": {
+        "date": "2026-11-15",
+        "id": 18520,
+        "winner": "Matéo Jot"
+      }
+    },
+    {
+      "name": "Matsubushi Cyclocross",
+      "country": "JP",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-15",
+        "id": 18525,
+        "winner": "Yui Ishida"
+      },
+      "men": {
+        "date": "2026-11-15",
+        "id": 18524,
+        "winner": "Hijiri Oda"
+      }
+    },
+    {
+      "name": "Turin International Cyclocross",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-15",
+        "id": 18529,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-11-15",
+        "id": 18528,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "Vam-Berg Cross Wijster",
+      "country": "NL",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-15",
+        "id": 18533,
+        "winner": "Anniek Mos"
+      },
+      "men": {
+        "date": "2026-11-15",
+        "id": 18532,
+        "winner": "Danny van Lierop"
+      }
+    },
+    {
+      "name": "X2O Trofee Hamme-Zogge - Bollekescross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-15",
+        "id": 18537,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-11-15",
+        "id": 18536,
+        "winner": "Thibau Nys"
+      }
+    },
+    {
+      "name": "Besa CX Elgoibar",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-21",
+        "id": 18859,
+        "winner": "Lucia Gonzalez Blanco"
+      },
+      "men": {
+        "date": "2026-11-21",
+        "id": 18858,
+        "winner": "Raul Mira Bonastre"
+      }
+    },
+    {
+      "name": "Coupe de France Cyclo-Cross #3 - Issoire",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-21",
+        "id": 18542,
+        "winner": "Zelie Lambert"
+      },
+      "men": {
+        "date": "2026-11-21",
+        "id": 18541,
+        "winner": "Aubin Sparfel"
+      }
+    },
+    {
+      "name": "HG Cross Lokeren - Rapencross",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-21",
+        "id": 18547,
+        "winner": "Sara Casasola"
+      },
+      "men": {
+        "date": "2026-11-21",
+        "id": 18546,
+        "winner": "Gerben Kuypers"
+      }
+    },
+    {
+      "name": "NoLimited Cup #5 - Samorín",
+      "country": "SK",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-21",
+        "id": 18551,
+        "winner": "Barbora Bukovská"
+      },
+      "men": {
+        "date": "2026-11-21",
+        "id": 18550,
+        "winner": "Barnabás Vas"
+      }
+    },
+    {
+      "name": "North Carolina Grand Prix - Day 1",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-21",
+        "id": 18555,
+        "winner": "Lizzy Gunsalus"
+      },
+      "men": {
+        "date": "2026-11-21",
+        "id": 18554,
+        "winner": "Jules van Kempen"
+      }
+    },
+    {
+      "name": "Bryksy Cross Gosciecin",
+      "country": "PL",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18559,
+        "winner": "Zuzanna Krzystala"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18558,
+        "winner": "Kacper Doppke"
+      }
+    },
+    {
+      "name": "Coupe de France Cyclo-Cross #4 - Issoire",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18563,
+        "winner": "Lison Desprez"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18562,
+        "winner": "Aubin Sparfel"
+      }
+    },
+    {
+      "name": "Grand Prix Samorín",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18573,
+        "winner": "Viktória Chladonová"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18572,
+        "winner": "Barnabás Vas"
+      }
+    },
+    {
+      "name": "Hellenic Cyclo-Cross Prestige Race",
+      "country": "GR",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18576,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18575,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "Int. Querfeldein GP Gunskirchen um das Sportzentrum",
+      "country": "AT",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18580,
+        "winner": "Nadja Heigl"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18579,
+        "winner": "Ettore Fabbro"
+      }
+    },
+    {
+      "name": "Kansai Cyclocross Biwako Grand Prix",
+      "country": "JP",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18584,
+        "winner": "Yui Ishida"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18583,
+        "winner": "Hijiri Oda"
+      }
+    },
+    {
+      "name": "North Carolina Grand Prix - Day 2",
+      "country": "US",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18588,
+        "winner": "Lizzy Gunsalus"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18587,
+        "winner": "Tyler Clark"
+      }
+    },
+    {
+      "name": "Swiss Cyclocross Cup #4 - Radquer Hittnau",
+      "country": "CH",
+      "class": "C2",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18592,
+        "winner": "Rebekka Estermann"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18591,
+        "winner": "Lars Sommer"
+      }
+    },
+    {
+      "name": "Velopark Grand Prix Debrecen",
+      "country": "HU",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18596,
+        "winner": "Jana Czeczinkarova"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18595,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "X2O Trofee Beringen - be-MINE Cross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-11-22",
+        "id": 18568,
+        "winner": "Sara Casasola"
+      },
+      "men": {
+        "date": "2026-11-22",
+        "id": 18567,
+        "winner": "Thibau Nys"
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Ostrava",
+      "country": "CZ",
+      "class": "CDM",
+      "women": {
+        "date": "2026-11-27",
+        "id": 18600,
+        "winner": "Marie Schreiber"
+      },
+      "men": {
+        "date": "2026-11-27",
+        "id": 18599,
+        "winner": "Thibau Nys"
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Tabor",
+      "country": "CZ",
+      "class": "CDM",
+      "women": {
+        "date": "2026-11-29",
+        "id": 18602,
+        "winner": "Sara Casasola"
+      },
+      "men": {
+        "date": "2026-11-29",
+        "id": 18601,
+        "winner": "Thibau Nys"
+      }
+    },
+    {
+      "name": "CX Wloszakowice - Czesc i Chwała Zwyciezcom",
+      "country": "PL",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-05",
+        "id": 18611,
+        "winner": "Natalia Piróg"
+      },
+      "men": {
+        "date": "2026-12-05",
+        "id": 18610,
+        "winner": "Filip Helta"
+      }
+    },
+    {
+      "name": "Copa de España #5 - Ciclocross Internacional Ciutat De Xàtiva",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-05",
+        "id": 18607,
+        "winner": "Sofia Rodriguez Revert"
+      },
+      "men": {
+        "date": "2026-12-05",
+        "id": 18606,
+        "winner": "Gonzalo Inguanzo Macho"
+      }
+    },
+    {
+      "name": "Janev Cup #6 - Kolín",
+      "country": "CZ",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-05",
+        "id": 18614,
+        "winner": "Katerina Hladiková"
+      },
+      "men": {
+        "date": "2026-12-05",
+        "id": 18613,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "Slowaaks Kampioenschap Selce",
+      "country": "SK",
+      "class": "CN",
+      "women": {
+        "date": "2026-12-05",
+        "id": 18617,
+        "winner": "Viktória Chladonová"
+      },
+      "men": {
+        "date": "2026-12-05",
+        "id": 18616,
+        "winner": "Peter Soltés"
+      }
+    },
+    {
+      "name": "Ciclocross del Brenta",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-06",
+        "id": 18624,
+        "winner": "Elisa Ferri"
+      },
+      "men": {
+        "date": "2026-12-06",
+        "id": 18623,
+        "winner": "Filippo Fontana"
+      }
+    },
+    {
+      "name": "Copa de España #6 - Trofeo Ciclo-Cross Rafa Valls Cocentaina",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-06",
+        "id": 18628,
+        "winner": "Carlotta Borello"
+      },
+      "men": {
+        "date": "2026-12-06",
+        "id": 18627,
+        "winner": "Gonzalo Inguanzo Macho"
+      }
+    },
+    {
+      "name": "Lubuskie Warte Zachodu - Zielona Góra",
+      "country": "PL",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-06",
+        "id": 18632,
+        "winner": "Natalia Piróg"
+      },
+      "men": {
+        "date": "2026-12-06",
+        "id": 18631,
+        "winner": "Marek Konwa"
+      }
+    },
+    {
+      "name": "NoLimited Cup #6 - Selce",
+      "country": "SK",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-06",
+        "id": 18635,
+        "winner": "Tereza Kurnická"
+      },
+      "men": {
+        "date": "2026-12-06",
+        "id": 18634,
+        "winner": "Peter Soltés"
+      }
+    },
+    {
+      "name": "Superprestige Ruddervoorde",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-12-06",
+        "id": 18639,
+        "winner": "Inge van der Heijden"
+      },
+      "men": {
+        "date": "2026-12-06",
+        "id": 18638,
+        "winner": "Michael Vanthourenhout"
+      }
+    },
+    {
+      "name": "Utsunomiya Cyclo-cross",
+      "country": "JP",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-06",
+        "id": 18643,
+        "winner": "Yui Ishida"
+      },
+      "men": {
+        "date": "2026-12-06",
+        "id": 18642,
+        "winner": "Tatsuumi Soejima"
+      }
+    },
+    {
+      "name": "Ciclocross Del Ponte",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-08",
+        "id": 18646,
+        "winner": "Elisa Ferri"
+      },
+      "men": {
+        "date": "2026-12-08",
+        "id": 18645,
+        "winner": "Filippo Fontana"
+      }
+    },
+    {
+      "name": "Copa de España #7 - CX Tr3ce Bike Arroyomolinos",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-08",
+        "id": 18726,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2026-12-08",
+        "id": 18725,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "Amerikaans Kampioenschap Fayetteville",
+      "country": "US",
+      "class": "CN",
+      "women": {
+        "date": "2026-12-12",
+        "id": 18664,
+        "winner": "Alyssa Sarkisov"
+      },
+      "men": {
+        "date": "2026-12-12",
+        "id": 18663,
+        "winner": "Eric Brunner"
+      }
+    },
+    {
+      "name": "Coupe de France Cyclo-Cross #5 - Saint-Prouant",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-12",
+        "id": 18873,
+        "winner": "Lison Desprez"
+      },
+      "men": {
+        "date": "2026-12-12",
+        "id": 18872,
+        "winner": "Romain Debord"
+      }
+    },
+    {
+      "name": "Janev Cup #7 - Veseli nad Luznici",
+      "country": "CZ",
+      "class": "C1",
+      "women": {
+        "date": "2026-12-12",
+        "id": 18650,
+        "winner": "Barbora Bukovská"
+      },
+      "men": {
+        "date": "2026-12-12",
+        "id": 18649,
+        "winner": "Frantisek Hojka"
+      }
+    },
+    {
+      "name": "CX La Montagnetta Bari",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-13",
+        "id": 18653,
+        "winner": "Anna Rododendro"
+      },
+      "men": {
+        "date": "2026-12-13",
+        "id": 18652,
+        "winner": "Cristian Cominelli"
+      }
+    },
+    {
+      "name": "Coupe de France Cyclo-Cross #6 - Saint-Prouant",
+      "country": "FR",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-13",
+        "id": 18878,
+        "winner": "Lison Desprez"
+      },
+      "men": {
+        "date": "2026-12-13",
+        "id": 18877,
+        "winner": "Joris Delbove"
+      }
+    },
+    {
+      "name": "Japans Kampioenschap Watari",
+      "country": "JP",
+      "class": "CN",
+      "women": {
+        "date": "2026-12-13",
+        "id": 18657,
+        "winner": "Kasuga Watabe"
+      },
+      "men": {
+        "date": "2026-12-13",
+        "id": 18656,
+        "winner": "Hijiri Oda"
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Glasgow",
+      "country": "GB",
+      "class": "CDM",
+      "women": {
+        "date": "2026-12-13",
+        "id": 18662,
+        "winner": "Sara Casasola"
+      },
+      "men": {
+        "date": "2026-12-13",
+        "id": 18661,
+        "winner": "Michael Vanthourenhout"
+      }
+    },
+    {
+      "name": "HG Cross Mol - Zilvermeercross",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-17",
+        "id": 18670,
+        "winner": "Inge van der Heijden"
+      },
+      "men": {
+        "date": "2026-12-17",
+        "id": 18669,
+        "winner": "Laurens Sweeck"
+      }
+    },
+    {
+      "name": "Ciclocross Internacional Ciudad De Tarazona",
+      "country": "ES",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-19",
+        "id": 18672,
+        "winner": "Alicia Gonzalez Blanco"
+      },
+      "men": {
+        "date": "2026-12-19",
+        "id": 18671,
+        "winner": "Matis Debenne"
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Antwerpen",
+      "country": "BE",
+      "class": "CDM",
+      "women": {
+        "date": "2026-12-19",
+        "id": 18678,
+        "winner": "Sara Casasola"
+      },
+      "men": {
+        "date": "2026-12-19",
+        "id": 18677,
+        "winner": "Mathieu van der Poel"
+      }
+    },
+    {
+      "name": "Gran Premio Fontanabuona",
+      "country": "IT",
+      "class": "C2",
+      "women": {
+        "date": "2026-12-20",
+        "id": 18680,
+        "winner": "Léa Stern"
+      },
+      "men": {
+        "date": "2026-12-20",
+        "id": 18679,
+        "winner": "Antonio Folcarelli"
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Koksijde",
+      "country": "BE",
+      "class": "CDM",
+      "women": {
+        "date": "2026-12-20",
+        "id": 18684,
+        "winner": "Sara Casasola"
+      },
+      "men": {
+        "date": "2026-12-20",
+        "id": 18683,
+        "winner": "Mathieu van der Poel"
+      }
+    },
+    {
+      "name": "X2O Trofee Hofstade - Plage Cross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-12-22",
+        "id": 18689,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-12-22",
+        "id": 18688,
+        "winner": "Gerben Kuypers"
+      }
+    },
+    {
+      "name": "X2O Trofee Loenhout - Azencross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-12-23",
+        "id": 18694,
+        "winner": "Lucinda Brand"
+      },
+      "men": {
+        "date": "2026-12-23",
+        "id": 18693,
+        "winner": "Joris Nieuwenhuis"
+      }
+    },
+    {
+      "name": "Superprestige Heusden-Zolder",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-12-25",
+        "id": 18698
+      },
+      "men": {
+        "date": "2026-12-25",
+        "id": 18697
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Gavere",
+      "country": "BE",
+      "class": "CDM",
+      "women": {
+        "date": "2026-12-26",
+        "id": 18702
+      },
+      "men": {
+        "date": "2026-12-26",
+        "id": 18701
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Namur",
+      "country": "BE",
+      "class": "CDM",
+      "women": {
+        "date": "2026-12-27",
+        "id": 18704
+      },
+      "men": {
+        "date": "2026-12-27",
+        "id": 18703
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Besançon",
+      "country": "FR",
+      "class": "CDM",
+      "women": {
+        "date": "2026-12-29",
+        "id": 18706
+      },
+      "men": {
+        "date": "2026-12-29",
+        "id": 18705
+      }
+    },
+    {
+      "name": "Superprestige Diegem",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2026-12-30",
+        "id": 18711
+      },
+      "men": {
+        "date": "2026-12-30",
+        "id": 18710
+      }
+    },
+    {
+      "name": "Grand Prix du Nouvel An Pétange",
+      "country": "LU",
+      "class": "C2",
+      "women": {
+        "date": "2027-01-01",
+        "id": 18714,
+        "cancelled": true
+      },
+      "men": {
+        "date": "2027-01-01",
+        "id": 18713,
+        "cancelled": true
+      }
+    },
+    {
+      "name": "X2O Trofee Baal - GP Sven Nys",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2027-01-01",
+        "id": 18717
+      },
+      "men": {
+        "date": "2027-01-01",
+        "id": 18716
+      }
+    },
+    {
+      "name": "Superprestige Gullegem",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2027-01-02",
+        "id": 18722
+      },
+      "men": {
+        "date": "2027-01-02",
+        "id": 18721
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Zonhoven",
+      "country": "BE",
+      "class": "CDM",
+      "women": {
+        "date": "2027-01-03",
+        "id": 18732
+      },
+      "men": {
+        "date": "2027-01-03",
+        "id": 18731
+      }
+    },
+    {
+      "name": "Albanees Kampioenschap Tirana",
+      "country": "AL",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-09",
+        "id": 18917
+      },
+      "men": {
+        "date": "2027-01-09",
+        "id": 18916
+      }
+    },
+    {
+      "name": "Belgisch Kampioenschap Bilzen",
+      "country": "BE",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-09",
+        "id": 18733
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18739
+      }
+    },
+    {
+      "name": "Brits Kampioenschap Clanfield",
+      "country": "GB",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18742
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18741
+      }
+    },
+    {
+      "name": "Deens Kampioenschap Slagelse",
+      "country": "DK",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18750
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18749
+      }
+    },
+    {
+      "name": "Duits Kampioenschap Baiersbronn",
+      "country": "DE",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18908
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18907
+      }
+    },
+    {
+      "name": "Frans Kampioenschap Quelneuc",
+      "country": "FR",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18758
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18757
+      }
+    },
+    {
+      "name": "Iers Kampioenschap Co Kildare",
+      "country": "IE",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18763
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18762
+      }
+    },
+    {
+      "name": "Italiaans Kampioenschap Mugello",
+      "country": "IT",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18767
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18766
+      }
+    },
+    {
+      "name": "Luxemburgs Kampioenschap Schifflange",
+      "country": "LU",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18773
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18772
+      }
+    },
+    {
+      "name": "Nederlands Kampioenschap Gemert-Bakel",
+      "country": "NL",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18755
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18756
+      }
+    },
+    {
+      "name": "Oostenrijks Kampioenschap Henndorf am Wallersee",
+      "country": "AT",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18737
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18736
+      }
+    },
+    {
+      "name": "Pools Kampioenschap Bieganow",
+      "country": "PL",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18779
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18778
+      }
+    },
+    {
+      "name": "Portugees Kampioenschap Penafiel",
+      "country": "PT",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18783
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18782
+      }
+    },
+    {
+      "name": "Spaans Kampioenschap Gijon",
+      "country": "ES",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18789
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18788
+      }
+    },
+    {
+      "name": "Tsjechisch Kampioenschap Mlada Boleslav",
+      "country": "CZ",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18746
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18745
+      }
+    },
+    {
+      "name": "Zweeds Kampioenschap Malmö",
+      "country": "SE",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18794
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18793
+      }
+    },
+    {
+      "name": "Zwitsers Kampioenschap Dielsdorf",
+      "country": "CH",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-10",
+        "id": 18798
+      },
+      "men": {
+        "date": "2027-01-10",
+        "id": 18797
+      }
+    },
+    {
+      "name": "Cyclocross Otegem",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2027-01-11",
+        "id": 18803
+      },
+      "men": {
+        "date": "2027-01-11",
+        "id": 18802
+      }
+    },
+    {
+      "name": "Grand-Prix de l'Armée Diekirch",
+      "country": "LU",
+      "class": "C2",
+      "women": {
+        "date": "2027-01-16",
+        "id": 18805
+      },
+      "men": {
+        "date": "2027-01-16",
+        "id": 18804
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Benidorm",
+      "country": "ES",
+      "class": "CDM",
+      "women": {
+        "date": "2027-01-17",
+        "id": 18809
+      },
+      "men": {
+        "date": "2027-01-17",
+        "id": 18808
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Hamme",
+      "country": "BE",
+      "class": "CDM",
+      "women": {
+        "date": "2027-01-23",
+        "id": 18814
+      },
+      "men": {
+        "date": "2027-01-23",
+        "id": 18813
+      }
+    },
+    {
+      "name": "Grieks Kampioenschap Athens",
+      "country": "GR",
+      "class": "CN",
+      "women": {
+        "date": "2027-01-24",
+        "id": 18816
+      },
+      "men": {
+        "date": "2027-01-24",
+        "id": 18815
+      }
+    },
+    {
+      "name": "UCI Wereldbeker Hoogerheide",
+      "country": "NL",
+      "class": "CDM",
+      "women": {
+        "date": "2027-01-24",
+        "id": 18820
+      },
+      "men": {
+        "date": "2027-01-24",
+        "id": 18819
+      }
+    },
+    {
+      "name": "UCI Wereldkampioenschap Oostende",
+      "country": "BE",
+      "class": "CM",
+      "women": {
+        "date": "2027-01-30",
+        "id": 18826
+      },
+      "men": {
+        "date": "2027-01-31",
+        "id": 18829
+      }
+    },
+    {
+      "name": "HG Cross Maldegem - Parkcross",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2027-02-03",
+        "id": 18831
+      },
+      "men": {
+        "date": "2027-02-03",
+        "id": 18830
+      }
+    },
+    {
+      "name": "X2O Trofee Lille - Krawatencross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2027-02-07",
+        "id": 18833
+      },
+      "men": {
+        "date": "2027-02-07",
+        "id": 18832
+      }
+    },
+    {
+      "name": "HG Cross Sint-Niklaas - Waaslandcross",
+      "country": "BE",
+      "class": "C2",
+      "women": {
+        "date": "2027-02-13",
+        "id": 18838
+      },
+      "men": {
+        "date": "2027-02-13",
+        "id": 18837
+      }
+    },
+    {
+      "name": "X2O Trofee Brussels - Brussels Universities Cyclocross",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2027-02-14",
+        "id": 18842
+      },
+      "men": {
+        "date": "2027-02-14",
+        "id": 18841
+      }
+    },
+    {
+      "name": "Internationale Sluitingsprijs Oostmalle",
+      "country": "BE",
+      "class": "C1",
+      "women": {
+        "date": "2027-02-21",
+        "id": 18847
+      },
+      "men": {
+        "date": "2027-02-21",
+        "id": 18846
+      }
+    }
+  ]
+}

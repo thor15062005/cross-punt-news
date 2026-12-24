@@ -1,0 +1,28 @@
+name: Werk veldritkalender bij
+
+on:
+  schedule:
+    - cron: '43 21 * * *'
+      timezone: Europe/Brussels
+  workflow_dispatch:
+
+concurrency:
+  group: cyclocross-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/update-calendar.py
+      - name: Publiceer alleen gewijzigde uitslagen of kalenderdata
+        run: |
+          git add -- content/calendar.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update cyclocross calendar and results'
+          git push origin HEAD:main

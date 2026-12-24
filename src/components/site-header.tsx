@@ -8,6 +8,7 @@ const navigation = [
   { href: '/', label: 'Home' },
   { href: '/articles', label: 'Artikelen' },
   { href: '/wedstrijdverslagen', label: 'Wedstrijdverslagen' },
+  { href: '/kalender', label: 'Kalender' },
   { href: '/about', label: 'Over ons' },
 ];
 

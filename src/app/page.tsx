@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import ArticleCard, { ArticleDate, ArticleImage } from '@/components/article-card';
+import { CalendarPreview } from '@/components/race-calendar';
 import SiteFrame from '@/components/site-frame';
 import { getArticles, getRaceReports } from '@/lib/content';
 
@@ -55,6 +56,7 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+        <CalendarPreview />
       </main>
     </SiteFrame>
   );

@@ -1,0 +1,104 @@
+import Link from 'next/link';
+import calendar from '../../content/calendar.json';
+
+type Race = { id: number; date: string; winner?: string; cancelled?: boolean };
+type Event = { name: string; country: string; class: string; women?: Race; men?: Race };
+
+const events: Event[] = calendar.events;
+const months = new Intl.DateTimeFormat('nl-BE', { month: 'long', timeZone: 'UTC' });
+const dates = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const countries = new Intl.DisplayNames('nl-BE', { type: 'region' });
+
+function eventDate(event: Event) {
+  const women = event.women?.date;
+  const men = event.men?.date;
+  if (!women) return men!;
+  return men && men < women ? men : women;
+}
+
+function RaceResult({ race, showDate }: { race?: Race; showDate: boolean }) {
+  if (!race) return <span className="race-status">Geen wedstrijd</span>;
+  return (
+    <>
+      {showDate && <time dateTime={race.date}>{dates.format(new Date(race.date))}</time>}
+      {race.winner ? (
+        <a href={`https://cyclocross24.com/nl/race/${race.id}/`}>{race.winner}</a>
+      ) : (
+        <span className="race-status">{race.cancelled ? 'Afgelast' : 'Nog geen uitslag'}</span>
+      )}
+    </>
+  );
+}
+
+function RaceTable({ rows, label }: { rows: Event[]; label: string }) {
+  return (
+    <table className="race-table" aria-label={label}>
+      <thead>
+        <tr><th scope="col">Datum</th><th scope="col">Veldrit</th><th scope="col">Vrouwen</th><th scope="col">Mannen</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(event => {
+          const date = eventDate(event);
+          const split = !!event.women && !!event.men && event.women.date !== event.men.date;
+          const lastDate = event.women?.date === date ? event.men?.date : event.women?.date;
+          return (
+            <tr key={event.women?.id ?? event.men?.id}>
+              <td>
+                <time dateTime={date}>{dates.format(new Date(date))}</time>
+                {split && <span> – {dates.format(new Date(lastDate!))}</span>}
+              </td>
+              <th scope="row">
+                {event.name}
+                <small>{countries.of(event.country)} · {event.class}</small>
+              </th>
+              <td><span className="race-label">Vrouwen</span><RaceResult race={event.women} showDate={split} /></td>
+              <td><span className="race-label">Mannen</span><RaceResult race={event.men} showDate={split} /></td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+export function CalendarPreview() {
+  const results = events.filter(event => event.women?.winner || event.men?.winner);
+  const upcoming = events.filter(event => [event.women, event.men].some(race => race && !race.cancelled && !race.winner));
+  return (
+    <section className="reports" aria-labelledby="calendar-heading">
+      <div className="section-header">
+        <h2 id="calendar-heading">Kalender</h2>
+        <Link href="/kalender">Volledige kalender <span aria-hidden="true">→</span></Link>
+      </div>
+      <RaceTable rows={[...results.slice(-3), ...upcoming.slice(0, 3)]} label="Recente uitslagen en volgende veldritten" />
+    </section>
+  );
+}
+
+export default function RaceCalendar() {
+  const groups = new Map<string, Event[]>();
+  for (const event of events) {
+    const month = eventDate(event).slice(0, 7);
+    if (!groups.has(month)) groups.set(month, []);
+    groups.get(month)!.push(event);
+  }
+  const monthName = (month: string) => months.format(new Date(month + '-01'));
+  return (
+    <main className="container page-shell">
+      <h1 className="page-title">Kalender {calendar.season}</h1>
+      <p className="calendar-info">
+        {events.length} UCI-veldritten voor elitevrouwen en elitemannen · Bron{' '}
+        <a href={`https://cyclocross24.com/nl/calendar/${calendar.season}/WE/`}>Cyclocross24</a>
+      </p>
+      <nav className="calendar-months" aria-label="Ga naar maand">
+        {[...groups.keys()].map(month => <a key={month} href={`#${month}`}>{monthName(month)}</a>)}
+      </nav>
+      {[...groups].map(([month, rows]) => (
+        <section key={month} id={month} className="calendar-month">
+          <h2>{monthName(month)} {month.slice(0, 4)}</h2>
+          <RaceTable rows={rows} label={monthName(month)} />
+        </section>
+      ))}
+    </main>
+  );
+}

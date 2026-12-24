@@ -14,7 +14,10 @@ export default async function SiteFrame({ children, articles }: { children: Reac
       <footer className="footer">
         <div className="container footer-inner">
           <span>© {new Date().getFullYear()} Cross Punt</span>
-          <Link href="/about">Over ons</Link>
+          <div className="footer-links">
+            <Link href="/kalender">Kalender</Link>
+            <Link href="/about">Over ons</Link>
+          </div>
         </div>
       </footer>
     </>
