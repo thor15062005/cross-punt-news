@@ -20,8 +20,7 @@ const count = dailyCount(existing, day);
 const target = edition === 'daily' ? await dailyTarget(day) : 0;
 const slot = process.env.DAILY_SLOT;
 const limit = slot === 'morning' ? 1 : slot === 'afternoon' ? target - 1 : target;
-const testFallback = edition === 'daily' && process.env.TEST_FALLBACK === 'true';
-const remaining = testFallback ? Math.min(1, target + 1 - count) : limit - count;
+const remaining = limit - count;
 if (edition === 'daily') {
   console.log(`Dagdoel: ${target}. Al gepubliceerd: ${count}. Doel voor deze ronde: ${limit}.`);
   if (remaining <= 0) {
@@ -206,16 +205,6 @@ const seenTitles = new Set(existing.flatMap(name => {
   return match ? [match[1]] : [];
 }));
 async function findCandidates(assignment) {
-  if (testFallback && !considered.length) {
-    const title = 'Tibor del Grosso is de nieuwe nummer één van de UCI-ranking';
-    const photo = 'File:2022 Hel van Voerendaal 05.jpg';
-    if (!seenTitles.has(slugify(title)) || !photos.hasTitle(photo)) throw new Error('Controlebestand ontbreekt.');
-    console.log(`Controle: foto al gebruikt: ${photo}.`);
-    return {
-      searched: new Set(),
-      candidates: [{ title, raceLocation: '', raceDate: '', raceCategory: '' }],
-    };
-  }
   const result = await research(assignment);
   if (result.status !== 'completed') throw new Error(`Onderzoek niet voltooid: ${result.status}.`);
   const searched = new Set(result.output.flatMap((item) => [
@@ -244,11 +233,7 @@ async function prepare(assignment) {
     const titleSlug = slugify(article.title);
     if (!titleSlug) continue;
     if (edition === 'daily') {
-      if (seenTitles.has(titleSlug)) {
-        console.log(`Onderwerp al behandeld: ${titleSlug}.`);
-        considered.push(article.title);
-        continue;
-      }
+      if (seenTitles.has(titleSlug)) continue;
       seenTitles.add(titleSlug);
       considered.push(article.title);
     }

@@ -27,10 +27,6 @@ on:
         description: Publiceer de resultaten naar main
         type: boolean
         default: false
-      test_fallback:
-        description: Test met een bestaand onderwerp en een gebruikte foto, daarna één extra dagartikel
-        type: boolean
-        default: false
 
 concurrency:
   group: cyclocross-publication
@@ -57,7 +53,6 @@ jobs:
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          TEST_FALLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.test_fallback }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
           DAILY_SLOT: >-
             ${{ github.event.schedule == '7 9 * * *' && 'morning'
@@ -94,8 +89,6 @@ jobs:
           name: cyclocross-content
           path: generated-cyclocross
       - name: Controleer bestanden en productiebuild
-        env:
-          TEST_FALLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.test_fallback }}
         run: |
           node scripts/install-cyclocross.mjs
           npm ci --no-audit
