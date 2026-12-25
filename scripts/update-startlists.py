@@ -1,10 +1,12 @@
-"""Synchronise the elite entry lists linked by Cyclocross24, excluding substitutes."""
+"""Synchronise verified elite entry lists, excluding substitutes."""
 import json
 import re
 import subprocess
 from datetime import datetime, timedelta
+from html import unescape
 from io import BytesIO
 from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from pypdf import PdfReader
@@ -25,8 +27,36 @@ ORGANISERS = {
 }
 
 
+BK = 'https://www.belgiancycling.be/disciplines/veldrijden/belgische-kampioenschappen/bk-veldrijden-elite-u23-juniors-u17'
+WK = 'https://www.uci.org/competition-hub/2027-uci-cyclo-cross-world-championships/5VLL2BRMbgM6HA3KRXUSyL'
+X2O = {
+    'Baal': 'https://gpsvennys.be/renners/',
+    'Lille': 'https://www.krawatencross.be/sportief/deelnemers',
+    'Brussels': 'https://universitiescyclocross.be/nl/renners/',
+}
+
+
 def download(url):
     return subprocess.check_output(['curl', '-fsSL', '--max-time', '25', '--retry', '1', url])
+
+
+def x2o_url(event, category):
+    place = event['name'].split(' - ')[0].removeprefix('X2O Trofee ')
+    source = X2O[place]
+    page = download(source).decode()
+    for href in re.findall(r"""href=['"]([^'"]+\.pdf(?:\?[^'"]*)?)['"]""", page, re.I):
+        url = urljoin(source, unescape(href))
+        path = urlsplit(url).path.lower()
+        if 'junior' in path or 'u23' in path:
+            continue
+        if not re.search(r'start.?list|deelnemer|renners|participants', path):
+            continue
+        if category == 'women' and re.search(r'(?<!wo)men|heren|mannen', path):
+            continue
+        if category == 'men' and re.search(r'women|dames|vrouwen', path):
+            continue
+        return url
+    return None
 
 
 def list_url(event, category, season):
@@ -42,6 +72,8 @@ def list_url(event, category, season):
             return link[1]
     except (subprocess.CalledProcessError, IndexError, ValueError) as error:
         print(f'{source}: {error}')
+    if event['name'].startswith('X2O Trofee '):
+        return x2o_url(event, category)
     for prefix, (domain, slugs) in ORGANISERS.items():
         if not event['name'].startswith(prefix + ' '):
             continue
@@ -90,9 +122,108 @@ def parse_pdf(text, category, date):
         if len(rows) != count or len({bib for _, bib, _ in rows}) != count:
             raise ValueError('Incomplete entry list')
         names = [rider_name(raw) for reserve, _, raw in rows if not reserve]
+    return checked_names(names)
+
+
+def checked_names(names):
     if not names or len(set(names)) != len(names):
         raise ValueError('Empty or duplicate entries')
     return sorted(names)
+
+
+def belgian_entries(category, race):
+    page = download(BK).decode()
+    label = 'zaterdag' if category == 'women' else 'zondag'
+    link = re.search(rf'href="(https://www.belgiancycling.be/[^"]+\.pdf)"[^>]*>\s*'
+                     rf'<span>Deelnemers {label}</span>', page)
+    if not link:
+        return None
+    pdf = PdfReader(BytesIO(download(link[1])))
+    # The federation prints multiple races in columns, with category headers between groups.
+    # The Saturday document carries the weekend date, so use the day's link and the column header.
+    names = []
+    race_date = datetime.fromisoformat(race['date'])
+    weekend_end = race_date + timedelta(days=category == 'women')
+    for page in pdf.pages:
+        cells = []
+        def read_cell(text, cm, tm, font, size):
+            if text.strip() and tm[4] > 420:
+                cells.append((tm[5], text.strip()))
+        text = page.extract_text(visitor_text=read_cell)
+        if 'Bilzen-Hoeselt' not in text or not any(
+            day.strftime('%d/%m/%Y') in text for day in (race_date, weekend_end)
+        ):
+            raise ValueError('Wrong Belgian championship')
+        active = False
+        header = 'Vrouwen - Femmes Elite' if category == 'women' else 'Elite'
+        for _, cell in sorted(cells, reverse=True):
+            if cell == header:
+                active = True
+            elif 'Elite2' in cell or 'Elite 2' in cell or 'U23' in cell:
+                active = False
+            elif active and re.fullmatch(r'[^\d]+', cell):
+                names.append(rider_name(cell))
+    return {'source': link[1], 'riders': checked_names(names)}
+
+
+def world_entries(category, race):
+    # The UCI can also publish separate start sheets in the competition documents.
+    page_html = unescape(download(WK).decode()).replace(r'\u0026quot;', '"')
+    for href in re.findall(r'(?:"url":"|href=")([^"]+\.pdf[^"]*)"', page_html, re.I):
+        path = urlsplit(href).path.lower()
+        if 'elite' not in path or not re.search(r'start.?list|entries|entry.?list', path):
+            continue
+        if category == 'women' and not re.search(r'women|female|\bwe\b', path):
+            continue
+        if category == 'men' and not re.search(r'(?<!wo)men|(?<!fe)male|\bme\b', path):
+            continue
+        return pdf_entries(urljoin(WK, href), category, race)
+
+    url = 'https://www.uci.org/api/competition-hub/riders/' + WK.rsplit('/', 1)[1]
+    items = []
+    page = 1
+    while True:
+        response = json.loads(download(f'{url}?page={page}&countryCode=&search='))
+        if not response['totalItems']:
+            return None
+        if not response['items'] or response['page'] != page:
+            raise ValueError('Incomplete UCI rider list')
+        items.extend(response['items'])
+        if len(items) >= response['totalItems']:
+            break
+        page += 1
+    if len(items) != response['totalItems']:
+        raise ValueError('UCI rider count changed during download')
+    names = []
+    for rider in items:
+        label = (rider.get('format') or '').lower()
+        if not re.search(rf'\b{category}\b', label) or not re.search(r'\belite\b', label):
+            continue
+        if (rider.get('statusCode') or '').upper() in ('DNS', 'RES', 'RESERVE', 'S', 'SUB', 'WITHDRAWN', 'DNF'):
+            continue
+        names.append(f'{rider["givenName"]} {rider["familyName"].title()}')
+    if not names:
+        print('UCI: nog geen afzonderlijke elitecategorie beschikbaar')
+        return None
+    return {'source': WK + '?tab=riders', 'riders': checked_names(names)}
+
+
+def entries_for(event, category, season):
+    race = event[category]
+    if event['name'].startswith('Belgisch Kampioenschap '):
+        return belgian_entries(category, race)
+    if event['name'].startswith('UCI Wereldkampioenschap '):
+        return world_entries(category, race)
+    url = list_url(event, category, season)
+    if not url:
+        return None
+    return pdf_entries(url, category, race)
+
+
+def pdf_entries(url, category, race):
+    pdf = PdfReader(BytesIO(download(url)))
+    text = '\n'.join(page.extract_text() for page in pdf.pages)
+    return {'source': url, 'riders': parse_pdf(text, category, race['date'])}
 
 
 def main():
@@ -106,20 +237,18 @@ def main():
         for category in CATEGORIES:
             race = event[category]
             date = datetime.fromisoformat(race['date']).date()
-            if race.get('cancelled') or not today <= date <= today + timedelta(days=10):
+            window = 45 if event['name'].startswith(('Belgisch Kampioenschap ', 'UCI Wereldkampioenschap ')) else 10
+            if race.get('cancelled') or not today <= date <= today + timedelta(days=window):
                 continue
             key = str(race['id'])
             try:
-                url = list_url(event, category, calendar['season'])
-                if not url:
+                data = entries_for(event, category, calendar['season'])
+                if not data:
                     print(f'{key}: nog geen deelnemerslijst')
                     lists.pop(key, None)
                     continue
-                pdf = PdfReader(BytesIO(download(url)))
-                text = '\n'.join(page.extract_text() for page in pdf.pages)
-                names = parse_pdf(text, category, race['date'])
-                lists[key] = {'source': url, 'riders': names}
-                print(f'{key}: {len(names)} deelnemers')
+                lists[key] = data
+                print(f'{key}: {len(data["riders"])} deelnemers')
             except Exception as error:
                 errors.append(f'{key}: {error}')
     TARGET.write_text(json.dumps(lists, ensure_ascii=False, indent=2) + '\n')
