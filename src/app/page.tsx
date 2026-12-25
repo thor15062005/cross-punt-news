@@ -1,11 +1,19 @@
 import Link from 'next/link';
+import { connection } from 'next/server';
+import { previewSchedule } from '@/lib/previews';
 import ArticleCard, { ArticleDate, ArticleImage } from '@/components/article-card';
 import { CalendarPreview } from '@/components/race-calendar';
 import { StandingsPreview } from '@/components/standings';
 import SiteFrame from '@/components/site-frame';
 import { getArticles, getRaceReports } from '@/lib/content';
 
+const previewDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
 export default async function HomePage() {
+  await connection();
+  const { published } = previewSchedule(new Date());
+  const latest = published[0];
+  const previews = published.filter(item => item.entry.date === latest?.entry.date);
   const articles = await getArticles();
   const reports = getRaceReports(articles);
   const editorial = articles.filter((article) => article.category !== 'Wedstrijdverslagen');
@@ -21,6 +29,26 @@ export default async function HomePage() {
     <SiteFrame articles={articles}>
       <main className="container home">
         <h1 className="visually-hidden">Cross Punt | Veldritnieuws</h1>
+        {latest && (
+          <section className="home-preview" aria-labelledby="preview-title">
+            <div className="home-preview-header">
+              <h2 id="preview-title"><Link href="/voorbeschouwing">Voorbeschouwing</Link></h2>
+              <p>{latest.name} · <time dateTime={latest.entry.date}>{previewDate.format(new Date(latest.entry.date))}</time></p>
+            </div>
+            <div className="home-preview-stories">
+              {previews.map(({ entry, title, category }) => (
+                <Link key={entry.id} href={`/voorbeschouwing?wedstrijd=${entry.id}`}>
+                  <div className="home-preview-meta">
+                    <span>{category === 'women' ? 'Elitevrouwen' : 'Elitemannen'}</span>
+                    {entry.time !== '00:00' && <time dateTime={entry.time}>{entry.time} uur</time>}
+                  </div>
+                  <h3>{title}</h3>
+                  <span className="home-preview-arrow" aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         {lead && (
           <section className="front-page" aria-label="Veldritnieuws">
             <Link href={`/articles/${lead.slug}`} className="lead">
@@ -45,10 +73,6 @@ export default async function HomePage() {
           </section>
         )}
         <div className="home-tools">
-          <Link className="quiz-link" href="/voorbeschouwing">
-            <h2>Voorbeschouwing</h2>
-            <span>Lees vooruit <span aria-hidden="true">→</span></span>
-          </Link>
           <Link className="quiz-link" href="/quiz">
             <h2>Veldritquiz</h2>
             <span>Speel de quiz <span aria-hidden="true">→</span></span>
