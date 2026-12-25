@@ -62,15 +62,17 @@ function RaceTable({ rows, label }: { rows: Event[]; label: string }) {
 }
 
 export function CalendarPreview() {
-  const results = events.filter(event => event.women?.winner || event.men?.winner);
-  const upcoming = events.filter(event => [event.women, event.men].some(race => race && !race.cancelled && !race.winner));
+  const results = events.filter(event => event.women?.winner || event.men?.winner).slice(-3);
+  const upcoming = events.filter(event =>
+    !results.includes(event) && [event.women, event.men].some(race => race && !race.cancelled && !race.winner)
+  ).slice(0, 3);
   return (
     <section className="reports" aria-labelledby="calendar-heading">
       <div className="section-header">
         <h2 id="calendar-heading">Kalender</h2>
         <Link href="/kalender">Volledige kalender <span aria-hidden="true">→</span></Link>
       </div>
-      <RaceTable rows={[...results.slice(-3), ...upcoming.slice(0, 3)]} label="Recente uitslagen en volgende veldritten" />
+      <RaceTable rows={[...results, ...upcoming]} label="Recente uitslagen en volgende veldritten" />
     </section>
   );
 }
