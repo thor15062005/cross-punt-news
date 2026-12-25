@@ -1,4 +1,5 @@
 import calendar from '../../content/calendar.json';
+import startlists from '../../content/startlists.json';
 import { standings, type Category, type Ranking } from './standings';
 
 export const categories = { women: 'Vrouwen', men: 'Mannen' } as const;
@@ -60,6 +61,8 @@ const startTimes: Record<string, [string, string]> = {
   '2027-01-24': ['13:40', '15:10'],
 };
 
+const entries: Record<string, { source: string; riders: string[] }> = startlists;
+
 export const races = calendar.events.filter(event =>
   !event.women.cancelled && !event.men.cancelled &&
   /^(UCI Wereldbeker|Superprestige|X2O Trofee|Belgisch Kampioenschap|UCI Wereldkampioenschap) /.test(event.name)
@@ -67,7 +70,9 @@ export const races = calendar.events.filter(event =>
   function entry(category: Category) {
     const race = event[category];
     const time = startTimes[race.date]?.[category === 'women' ? 0 : 1] ?? '00:00';
-    return { ...race, time, deadline: race.date + 'T' + time };
+    const list = entries[race.id];
+    const starters = list?.riders.slice().sort((a, b) => a.localeCompare(b, 'nl')) ?? [];
+    return { ...race, time, deadline: race.date + 'T' + time, starters, source: list?.source };
   }
   return { name: event.name, women: entry('women'), men: entry('men') };
 });

@@ -9,9 +9,9 @@ const dateFormat = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'lo
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 const storageKey = 'cross-punt:predictions:v1';
 
-function RiderSelect({ label, category, value, exclude, onChange }: {
+function RiderSelect({ label, options, value, exclude, onChange }: {
   label: string;
-  category: Category;
+  options: string[];
   value: string;
   exclude?: string;
   onChange: (value: string) => void;
@@ -21,7 +21,7 @@ function RiderSelect({ label, category, value, exclude, onChange }: {
       {label}
       <select value={value} onChange={event => onChange(event.target.value)}>
         {!value && <option value="">Kies een renner</option>}
-        {names[category].map(name => (
+        {options.map(name => (
           <option key={name} disabled={name === exclude}>{name}</option>
         ))}
       </select>
@@ -36,8 +36,8 @@ function Comparison({ category }: { category: Category }) {
   return (
     <>
       <div className="rider-pair">
-        <RiderSelect label="Eerste renner" category={category} value={first} exclude={second} onChange={setFirst} />
-        <RiderSelect label="Tweede renner" category={category} value={second} exclude={first} onChange={setSecond} />
+        <RiderSelect label="Eerste renner" options={names[category]} value={first} exclude={second} onChange={setFirst} />
+        <RiderSelect label="Tweede renner" options={names[category]} value={second} exclude={first} onChange={setSecond} />
       </div>
       <div className="comparison-grid" aria-live="polite">
         {standings.map(series => {
@@ -69,7 +69,9 @@ function Prediction({ race, category, now, saved, save }: {
   saved?: string;
   save: (name: string) => void;
 }) {
-  const [choice, setChoice] = useState(saved ?? '');
+  const [choice, setChoice] = useState('');
+  const eligible = race.starters.find(name => saved && riderKey(name) === riderKey(saved));
+  const selected = choice || eligible || '';
   const open = isOpen(race, now);
   const correct = saved && race.winner && riderKey(saved) === riderKey(race.winner);
   return (
@@ -78,16 +80,21 @@ function Prediction({ race, category, now, saved, save }: {
       <p className="standings-round">
         {formatDate(race.date)}{open ? ` · Sluit om ${race.time} uur` : ' · Voorspelling gesloten'}
       </p>
-      {open && (
+      {open && race.starters.length > 0 && (
         <div className="prediction-form">
-          <RiderSelect label="Jouw winnaar" category={category} value={choice} onChange={setChoice} />
-          <button type="button" disabled={!choice || choice === saved} onClick={() => save(choice)}>
+          <RiderSelect label="Jouw winnaar" options={race.starters} value={selected} onChange={setChoice} />
+          <button type="button" disabled={!selected || selected === eligible} onClick={() => save(selected)}>
             {saved ? 'Wijzig voorspelling' : 'Bewaar voorspelling'}
           </button>
+          <a className="ranking-source" href={race.source}>Deelnemerslijst · {race.starters.length} renners</a>
         </div>
       )}
+      {open && !race.starters.length && <p className="prediction-status">De voorspelling opent zodra de deelnemerslijst beschikbaar is.</p>}
       <div aria-live="polite" className="prediction-status">
-        {saved && <p>Jouw voorspelling <strong>{saved}</strong>{open && ' · Bewaard'}</p>}
+        {saved && <p>Jouw voorspelling <strong>{saved}</strong>{open && eligible && ' · Bewaard'}</p>}
+        {open && saved && !eligible && race.starters.length > 0 && (
+          <p>Je eerdere keuze staat niet op de deelnemerslijst. Kies een andere renner.</p>
+        )}
         {race.winner ? (
           <p>Winnaar <strong>{race.winner}</strong>{saved && (correct ? ' · Juist voorspeld!' : ' · Verkeerd voorspeld')}</p>
         ) : !open && <p>Wachten op de uitslag.</p>}
@@ -125,7 +132,7 @@ export default function RiderTools({ initialTime }: { initialTime: string }) {
   function save(entry: Race[Category], name: string) {
     const current = belgianTime(new Date());
     setNow(current);
-    if (!isOpen(entry, current)) return;
+    if (!isOpen(entry, current) || !entry.starters.includes(name)) return;
     try {
       const updated = { ...picks, [entry.id]: name };
       localStorage.setItem(storageKey, JSON.stringify(updated));
@@ -149,7 +156,7 @@ export default function RiderTools({ initialTime }: { initialTime: string }) {
       <section id="voorspellen" className="reports">
         <div className="section-header"><h2>Voorspel de winnaars</h2></div>
         <p className="calendar-info">Je voorspellingen blijven in deze browser. Alle tijden zijn Belgisch.</p>
-        <p className="calendar-info">De keuzelijst bevat renners uit de klassementen en winnaars uit de kalender.</p>
+        <p className="calendar-info">Je kunt alleen renners op de deelnemerslijst van deze cross kiezen. Reserves zijn uitgesloten.</p>
         <label className="rider-select race-choice">
           Wedstrijd
           <select value={race.women.id} onChange={event => {

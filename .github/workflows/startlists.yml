@@ -1,0 +1,37 @@
+name: Werk deelnemerslijsten bij
+
+on:
+  schedule:
+    - cron: '12 7,10,12,16,20 * * *'
+      timezone: Europe/Brussels
+  workflow_dispatch:
+
+concurrency:
+  group: cyclocross-publication
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check pypdf==7.4.2
+      - name: Controleer deelnemers en reserves
+        run: python scripts/update-startlists.py
+      - name: Publiceer alleen gewijzigde lijsten
+        run: |
+          git add -- content/startlists.json
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified cyclocross start lists'
+          git push origin HEAD:main

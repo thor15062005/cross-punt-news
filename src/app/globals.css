@@ -396,7 +396,7 @@ img { display: block; max-width: 100%; }
 .race-choice { margin: 18px 0; max-width: 610px; }
 .prediction-form { display: grid; gap: 14px; margin-top: 20px; }
 .prediction-form button:disabled { color: var(--muted); cursor: default; background: var(--line); }
-.prediction-status p { margin-top: 16px; line-height: 1.45; }
+p.prediction-status, .prediction-status p { margin-top: 16px; line-height: 1.45; }
 @media (min-width: 801px) and (max-width: 1040px) {
   .site-header-inner { flex-wrap: wrap; gap: 4px; padding-top: 8px; }
   .site-nav { order: 1; width: 100%; justify-content: space-between; }
