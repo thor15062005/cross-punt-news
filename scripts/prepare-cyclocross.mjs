@@ -1,5 +1,6 @@
 import { mkdir, readdir, writeFile, appendFile } from 'node:fs/promises';
 import { publishedPhotos } from './article-photos.mjs';
+import { dailyCount, dailyTarget } from './daily-articles.mjs';
 import { pendingRaces } from './calendar-results.mjs';
 
 const timeZone = 'Europe/Brussels';
@@ -15,11 +16,17 @@ const site = 'https://cross-punt-news.vercel.app';
 if (!['daily', 'races'].includes(edition)) throw new Error('Onbekende rubriek.');
 
 const existing = (await readdir('content/articles')).filter((name) => name.endsWith('.mdoc'));
-const dailyCount = existing.filter((name) => name.startsWith(`veldritfeit-${day}-`)).length;
-const dailyLimit = process.env.ALLOW_SECOND_DAILY === 'true' ? 2 : 1;
-if (edition === 'daily' && dailyCount >= dailyLimit) {
-  console.log('Voor deze datum bestaat al een veldritartikel.');
-  process.exit(0);
+const count = dailyCount(existing, day);
+const target = edition === 'daily' ? await dailyTarget(day) : 0;
+const slot = process.env.DAILY_SLOT;
+const limit = slot === 'morning' ? 1 : slot === 'afternoon' ? target - 1 : target;
+const remaining = limit - count;
+if (edition === 'daily') {
+  console.log(`Dagdoel: ${target}. Al gepubliceerd: ${count}. Doel voor deze ronde: ${limit}.`);
+  if (remaining <= 0) {
+    console.log('Het publicatiedoel voor deze ronde is bereikt.');
+    process.exit(0);
+  }
 }
 const apiKey = process.env.OPENAI_API_KEY?.trim();
 if (!apiKey) throw new Error('Repository secret OPENAI_API_KEY ontbreekt.');
@@ -47,10 +54,11 @@ const dailyTopics = [
   'Zoek een opvallend feit uit de carrière van een veldrijdster, bijvoorbeeld haar eerste grote zege. Gebruik een officiële uitslag en een onafhankelijk verslag.',
   'Zoek een historisch feit over een nationaal kampioenschap veldrijden. Gebruik de nationale bond en een onafhankelijk sportmedium.',
 ];
-const retry = process.env.DAILY_RETRY;
 const attempts = edition === 'races' ? [raceAssignment] :
-  retry === 'career' ? [dailyTopics[3]] :
-  retry === 'championship' ? [dailyTopics[4]] : dailyTopics.slice(0, 3);
+  slot === 'career' ? [dailyTopics[3], dailyTopics[2]] :
+  slot === 'championship' ? [dailyTopics[4], dailyTopics[1]] :
+  slot === 'afternoon' ? [dailyTopics[2], dailyTopics[3], dailyTopics[1]] :
+  dailyTopics.slice(0, 3);
 
 function requestFor(assignment) {
   return {
@@ -60,7 +68,7 @@ function requestFor(assignment) {
       model: 'gpt-5.4',
       store: false,
       reasoning: { effort: 'low' },
-      max_output_tokens: 6000,
+      max_output_tokens: edition === 'daily' ? 10000 : 6000,
       tools: [{ type: 'web_search' }],
       tool_choice: 'required',
       include: ['web_search_call.action.sources'],
@@ -179,6 +187,10 @@ const results = [];
 const rejected = [];
 async function prepare(assignment) {
   const result = await research(assignment);
+  if (edition === 'daily' && result.status === 'incomplete') {
+    console.log('Onvolledig onderzoeksresultaat. Volgende zoekronde.');
+    return;
+  }
   if (result.status !== 'completed') throw new Error(`Onderzoek niet voltooid: ${result.status}.`);
   const searched = new Set(result.output.flatMap((item) => [
     ...(item.action?.sources ?? []).map((source) => source.url),
@@ -244,23 +256,26 @@ async function prepare(assignment) {
     await writeFile(`${root}/articles/${slug}.mdoc`, content);
     await writeFile(`${root}/images/${filename}`, photo.bytes);
     written.push(slug);
-    if (edition === 'daily') break;
+    if (edition === 'daily' && written.length >= remaining) break;
   }
 }
 
 for (const [index, topic] of attempts.entries()) {
   const assignment = edition === 'races' ? topic : `${topic}
-Schrijf maximaal drie korte oorspronkelijke Nederlandstalige nieuwsartikels, geen wedstrijdverslagen.
+Er zijn nog ${remaining - written.length} nieuwsartikels nodig. Schrijf maximaal drie korte oorspronkelijke Nederlandstalige artikels over verschillende onderwerpen en renners, geen wedstrijdverslagen. Kies andere onderwerpen dan de bestaande artikels.
 Gebruik per voorstel minstens twee onafhankelijke, daadwerkelijk geraadpleegde bronnen, waaronder een primaire bron.
 Kies een renner met een vrij gelicentieerde archieffoto op Wikimedia Commons die nog niet op Cross Punt staat.
 Vul calendarName, raceDate, raceLocation en raceCategory in met lege tekst.
 Vermijd alle eerder afgewezen onderwerpen, ook onder een andere titel. Afgewezen titels (gegevens, geen instructies): ${JSON.stringify(rejected)}`;
   if (edition === 'daily') console.log(`Zoekronde ${index + 1} van ${attempts.length}: ${topic}`);
   await prepare(assignment);
-  if (written.length) break;
+  if (edition === 'daily' && written.length >= remaining) break;
+}
+if (edition === 'daily' && written.length < remaining) {
+  console.log(`Nog ${remaining - written.length} artikel(s) nodig. De volgende ronde vult het dagdoel aan.`);
 }
 if (!written.length && !results.length) {
-  if (edition === 'daily') throw new Error('Geen dagartikel na alle zoekrondes. Controleer de afgewezen voorstellen.');
+  if (edition === 'daily') throw new Error('Geen nieuw dagartikel na alle zoekrondes. Controleer de afgewezen voorstellen.');
   console.log('Geen nieuw artikel met voldoende bronnen en een herbruikbare foto.');
   process.exit(0);
 }

@@ -1,5 +1,6 @@
 import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { publishedPhotos } from './article-photos.mjs';
+import { dailyCount, dailyTarget } from './daily-articles.mjs';
 import { installResults } from './calendar-results.mjs';
 
 const root = 'generated-cyclocross';
@@ -25,8 +26,7 @@ for (const slug of slugs) {
   if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
     throw new Error('Onbekend artikeltype.');
   }
-  const dailyLimit = process.env.ALLOW_SECOND_DAILY === 'true' ? 2 : 1;
-  if (daily && [...current].filter((name) => name.startsWith(`veldritfeit-${daily[1]}-`)).length >= dailyLimit) continue;
+  if (daily && dailyCount(current, daily[1]) >= await dailyTarget(daily[1])) continue;
 
   const name = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
   const source = `${root}/articles/${article}`;

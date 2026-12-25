@@ -2,6 +2,10 @@ name: Publiceer veldritnieuws
 
 on:
   schedule:
+    - cron: '7 9 * * *'
+      timezone: Europe/Brussels
+    - cron: '6 13 * * *'
+      timezone: Europe/Brussels
     - cron: '0 18 * * *'
       timezone: Europe/Brussels
     - cron: '37 20 * * *'
@@ -19,10 +23,6 @@ on:
           - daily
           - races
         required: true
-      allow_second_daily_article:
-        description: Eenmalige testpublicatie op een dag met bestaand veldritartikel
-        type: boolean
-        default: false
       publish:
         description: Publiceer de resultaten naar main
         type: boolean
@@ -53,9 +53,13 @@ jobs:
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          ALLOW_SECOND_DAILY: ${{ github.event_name == 'workflow_dispatch' && (inputs.allow_second_daily_article || !inputs.publish) }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
-          DAILY_RETRY: ${{ github.event.schedule == '37 20 * * *' && 'career' || github.event.schedule == '11 22 * * *' && 'championship' || '' }}
+          DAILY_SLOT: >-
+            ${{ github.event.schedule == '7 9 * * *' && 'morning'
+              || github.event.schedule == '6 13 * * *' && 'afternoon'
+              || github.event.schedule == '37 20 * * *' && 'career'
+              || github.event.schedule == '11 22 * * *' && 'championship'
+              || 'evening' }}
         run: node scripts/prepare-cyclocross.mjs
       - if: steps.prepare.outputs.prepared == 'true'
         uses: actions/upload-artifact@v4
@@ -85,8 +89,6 @@ jobs:
           name: cyclocross-content
           path: generated-cyclocross
       - name: Controleer bestanden en productiebuild
-        env:
-          ALLOW_SECOND_DAILY: ${{ github.event_name == 'workflow_dispatch' && (inputs.allow_second_daily_article || !inputs.publish) }}
         run: |
           node scripts/install-cyclocross.mjs
           npm ci --no-audit
