@@ -593,5 +593,44 @@
       "Tyler Clark",
       "Witse Meeussen"
     ]
+  },
+  "18733": {
+    "source": "https://www.belgiancycling.be/app/uploads/results/2026/20260010-D.pdf",
+    "riders": [
+      "Alicia Franck",
+      "Fleur Moors",
+      "Ilken Seynave",
+      "Jinse Peeters",
+      "Julie Brouwers",
+      "Lotte Baele",
+      "Sterre Vervloet"
+    ]
+  },
+  "18739": {
+    "source": "https://www.belgiancycling.be/app/uploads/results/2026/20260009-D.pdf",
+    "riders": [
+      "Anton Ferdinande",
+      "Arne Baers",
+      "Clement Horny",
+      "Daan Soete",
+      "Emiel Verstrynge",
+      "Gerben Kuypers",
+      "Gianni Vermeersch",
+      "Jarno Bellens",
+      "Jente Michels",
+      "Joran Wyseure",
+      "Kay de Bruyckere",
+      "Lander Loockx",
+      "Laurens Sweeck",
+      "Michael Vanthourenhout",
+      "Niels Vandeputte",
+      "Quinten Hermans",
+      "Thibau Nys",
+      "Tim Merlier",
+      "Toon Vandebosch",
+      "Victor van de Putte",
+      "Witse Meeussen",
+      "Wout van Aert"
+    ]
   }
 }
