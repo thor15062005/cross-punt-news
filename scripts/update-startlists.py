@@ -37,7 +37,8 @@ X2O = {
 
 
 def download(url):
-    return subprocess.check_output(['curl', '-fsSL', '--max-time', '25', '--retry', '1', url])
+    options = ['--http1.1'] if url.startswith('https://www.belgiancycling.be/') else []
+    return subprocess.check_output(['curl', '-fsSL', '--max-time', '25', '--retry', '1', *options, url])
 
 
 def x2o_url(event, category):
@@ -132,13 +133,19 @@ def checked_names(names):
 
 
 def belgian_entries(category, race):
-    page = download(BK).decode()
     label = 'zaterdag' if category == 'women' else 'zondag'
-    link = re.search(rf'href="(https://www.belgiancycling.be/[^"]+\.pdf)"[^>]*>\s*'
-                     rf'<span>Deelnemers {label}</span>', page)
-    if not link:
-        return None
-    pdf = PdfReader(BytesIO(download(link[1])))
+    try:
+        page = download(BK).decode()
+        link = re.search(rf'href="(https://www.belgiancycling.be/[^"]+\.pdf)"[^>]*>\s*'
+                         rf'<span>Deelnemers {label}</span>', page)
+        if not link:
+            return None
+        url = link[1]
+    except subprocess.CalledProcessError:
+        # Belgian Cycling publishes the day sheets separately from the event page.
+        document = '20260010' if category == 'women' else '20260009'
+        url = f'https://www.belgiancycling.be/app/uploads/results/2026/{document}-D.pdf'
+    pdf = PdfReader(BytesIO(download(url)))
     # The federation prints multiple races in columns, with category headers between groups.
     # The Saturday document carries the weekend date, so use the day's link and the column header.
     names = []
@@ -163,7 +170,7 @@ def belgian_entries(category, race):
                 active = False
             elif active and re.fullmatch(r'[^\d]+', cell):
                 names.append(rider_name(cell))
-    return {'source': link[1], 'riders': checked_names(names)}
+    return {'source': url, 'riders': checked_names(names)}
 
 
 def world_entries(category, race):
