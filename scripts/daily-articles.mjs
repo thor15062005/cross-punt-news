@@ -1,11 +1,22 @@
 import { readFile } from 'node:fs/promises';
 
-export async function dailyTarget(day) {
+export function belgianDay() {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${year}-${month}-${day}`;
+}
+
+export async function isRaceDay(day) {
   const { events } = JSON.parse(await readFile('content/calendar.json', 'utf8'));
-  const raceDay = events.some(event => [event.women, event.men].some(
+  return events.some(event => [event.women, event.men].some(
     race => race?.date === day && !race.cancelled
   ));
-  return raceDay ? 2 : 3;
+}
+
+export async function dailyTarget(day) {
+  return await isRaceDay(day) ? 2 : 3;
 }
 
 export function dailyCount(files, day) {

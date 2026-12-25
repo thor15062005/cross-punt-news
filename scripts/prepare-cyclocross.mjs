@@ -1,19 +1,18 @@
 import { mkdir, readdir, writeFile, appendFile } from 'node:fs/promises';
 import { publishedPhotos } from './article-photos.mjs';
-import { dailyCount, dailyTarget } from './daily-articles.mjs';
+import { belgianDay, dailyCount, dailyTarget, isRaceDay } from './daily-articles.mjs';
 import { pendingRaces } from './calendar-results.mjs';
 
-const timeZone = 'Europe/Brussels';
-const parts = new Intl.DateTimeFormat('en-GB', {
-  timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-}).formatToParts(new Date());
-const dateParts = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
-const day = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+const day = belgianDay();
 const edition = process.env.EDITION;
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
 
 if (!['daily', 'races'].includes(edition)) throw new Error('Onbekende rubriek.');
+if (edition === 'races' && process.env.GITHUB_EVENT_NAME === 'schedule' && !await isRaceDay(day)) {
+  console.log(`Geen veldrit op ${day} volgens de kalender.`);
+  process.exit(0);
+}
 
 const existing = (await readdir('content/articles')).filter((name) => name.endsWith('.mdoc'));
 const count = dailyCount(existing, day);
