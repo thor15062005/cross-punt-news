@@ -1,4 +1,4 @@
-"""Read the organisers' standings and publish only complete, current pairs."""
+"""Update the standings and Superprestige winners from the organisers’ results."""
 import argparse
 import json
 import re
@@ -14,6 +14,7 @@ from pypdf import PdfReader
 
 CONTENT = Path(__file__).resolve().parents[1] / 'content'
 TARGET = CONTENT / 'standings.json'
+CALENDAR = CONTENT / 'calendar.json'
 COMPETITIONS = {
     'uci-world-cup': ('UCI Wereldbeker ', 'https://www.ucicyclocrossworldcup.com/nl/klassement'),
     'superprestige': ('Superprestige ', 'https://www.superprestigecyclocross.be/nl/klassement'),
@@ -26,9 +27,46 @@ def download(url):
     return subprocess.check_output(['curl', '-fsSL', '--retry', '2', '--max-time', '30', url])
 
 
-def pdf_standings(url, season):
+def season_page(url, season):
     html = download(url).decode()
-    current = html.split(f'data-year="{season}"', 1)[1].split('data-year=', 1)[0]
+    return html.split(f'data-year="{season}"', 1)[1].split('data-year=', 1)[0]
+
+
+def superprestige_winners(events, season, today):
+    prefix, url = COMPETITIONS['superprestige']
+    page = season_page(url.replace('/klassement', '/uitslagen'), season)
+    rounds = page.split('class="accordion--uitslagen-location">')[1:]
+    if not rounds:
+        raise ValueError('Missing Superprestige results')
+    for section in rounds:
+        place = unescape(section.split('<', 1)[0]).strip()
+        stamp = re.search(r'class="accordion--uitslagen-date">([^<]+)', section)[1]
+        date = datetime.strptime(stamp.strip(), '%d/%m/%y').date().isoformat()
+        if date > today:
+            continue
+        matches = [event for event in events if event['name'].split(' - ')[0] == prefix + place
+                   and event['women']['date'] == date and event['men']['date'] == date]
+        if len(matches) != 1:
+            raise ValueError(f'No unique calendar match for {place} {date}')
+        event = matches[0]
+        for category, label in CATEGORIES.items():
+            race = event[category]
+            if race.get('cancelled'):
+                continue
+            block = re.search(rf'<h3>Elite {label.title()}\s*:</h3>(.*?)</ol>', section, re.S)
+            winner = block and re.search(r'<p>1\. (.+?) \([A-Z]{3}\)</p>', block[1])
+            if not winner:
+                print(f'{place} {label}: uitslag nog niet beschikbaar')
+                continue
+            name = unescape(winner[1]).strip()
+            if not re.fullmatch(r"[^<>\d]{2,90}", name):
+                raise ValueError(f'Invalid winner for {place} {label}')
+            print(f'{place} {label}: {name}')
+            race['winner'] = name
+
+
+def pdf_standings(url, season):
+    current = season_page(url, season)
     for category, label in CATEGORIES.items():
         section = current.split(f'Elite {label.title()}:', 1)[1]
         link = re.search(r'<a href="([^"]+)" target="_blank">Bekijk', section)[1]
@@ -142,12 +180,25 @@ def refresh(key, url, dates, season, saved):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true', help='Check all sources without writing changes')
-    check = parser.parse_args().check
+    parser.add_argument('--competition', choices=COMPETITIONS)
+    args = parser.parse_args()
+    check = args.check
     today = datetime.now(ZoneInfo('Europe/Brussels')).date().isoformat()
     snapshot = json.loads(TARGET.read_text())
-    events = json.loads((CONTENT / 'calendar.json').read_text())['events']
+    calendar = json.loads(CALENDAR.read_text())
+    events = calendar['events']
     errors = []
     for key, (prefix, url) in COMPETITIONS.items():
+        if args.competition and key != args.competition:
+            continue
+        if key == 'superprestige' and (check or any(
+            e['name'].startswith(prefix) and e['women']['date'] <= today and
+            any(not e[category].get('winner') for category in CATEGORIES) for e in events
+        )):
+            try:
+                superprestige_winners(events, snapshot['season'], today)
+            except Exception as error:
+                errors.append(f'Superprestige uitslagen: {error}')
         dates = sorted(e['women']['date'] for e in events if e['name'].startswith(prefix))
         saved = snapshot['rankings'][key]
         expected = sum(date <= today for date in dates)
@@ -157,12 +208,13 @@ def main():
         try:
             rankings = refresh(key, url, dates, snapshot['season'], saved)
             if rankings['women']['round'] < expected:
-                raise ValueError('Waiting for current round')
+                print(f'{key}: wacht op de officiële stand na manche {expected}')
             if rankings['women']['round'] > saved['women']['round']:
                 snapshot['rankings'][key] = rankings
         except Exception as error:
             errors.append(f'{key}: {error}')
     if not check:
+        CALENDAR.write_text(json.dumps(calendar, ensure_ascii=False, indent=2) + '\n')
         TARGET.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n')
     if errors:
         raise SystemExit('\n'.join(errors))
