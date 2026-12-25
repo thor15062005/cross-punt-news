@@ -1,4 +1,5 @@
 import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { publishedPhotos } from './article-photos.mjs';
 import { installResults } from './calendar-results.mjs';
 
 const root = 'generated-cyclocross';
@@ -12,6 +13,7 @@ if (!Array.isArray(slugs) || slugs.length > 4 || new Set(slugs).size !== slugs.l
 const imageNames = slugs.length ? await readdir(`${root}/images`) : [];
 const current = new Set(await readdir('content/articles'));
 const installed = [];
+const photos = await publishedPhotos();
 
 for (const slug of slugs) {
   if (typeof slug !== 'string' || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -36,6 +38,10 @@ for (const slug of slugs) {
   if (!text.includes(`\ncategory: ${category}\n`) || !text.includes(`\nhero: ${site}/images/${name}\n`) ||
       !text.includes('https://commons.wikimedia.org/wiki/') || !text.includes('creativecommons.org/licenses/')) {
     throw new Error('Rubriek, omslag of fotovermelding ontbreekt.');
+  }
+  const credit = text.match(/commons\.wikimedia\.org\/wiki\/(File(?::|%3A)[^\s)#?]+)/i);
+  if (!credit || !photos.reserve(decodeURIComponent(credit[1]), await readFile(`${root}/images/${name}`))) {
+    throw new Error(`Foto voor ${slug} is al gebruikt of heeft geen geldig bronbestand.`);
   }
   await copyFile(source, `content/articles/${article}`);
   await copyFile(`${root}/images/${name}`, `public/images/${name}`);
