@@ -17,9 +17,13 @@ on:
         description: Controleer alle bronnen zonder publicatie
         type: boolean
         default: true
+      follow:
+        description: Volg de Superprestige tot beide uitslagen en klassementen online staan
+        type: boolean
+        default: false
 
 concurrency:
-  group: cyclocross-publication
+  group: ${{ inputs.follow && 'superprestige-follow' || 'cyclocross-publication' }}
   cancel-in-progress: false
 
 permissions:
@@ -27,7 +31,7 @@ permissions:
 
 jobs:
   standings:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.follow
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -49,3 +53,36 @@ jobs:
           git diff --cached --check
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified cyclocross standings and winners'
           git push origin HEAD:main
+  follow:
+    if: github.ref == 'refs/heads/main' && inputs.follow && !inputs.check && inputs.competition == 'superprestige'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check pypdf==7.4.2
+      - name: Controleer de laatste manche tot beide uitslagen online staan
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in {1..34}; do
+            git pull --ff-only origin main
+            python scripts/update-standings.py --competition superprestige || echo 'Bron tijdelijk onbereikbaar'
+            git add -- content/standings.json content/calendar.json
+            if ! git diff --cached --quiet; then
+              git diff --cached --check
+              git commit -m 'Update verified Superprestige results and standings'
+              if ! git push origin HEAD:main; then
+                git fetch origin main
+                git reset --hard origin/main
+                continue
+              fi
+            fi
+            if python scripts/check-superprestige-live.py; then exit 0; fi
+            sleep 300
+          done
+          exit 1
