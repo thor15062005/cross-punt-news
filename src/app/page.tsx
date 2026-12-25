@@ -45,6 +45,10 @@ export default async function HomePage() {
           </section>
         )}
         <div className="home-tools">
+          <Link className="quiz-link" href="/voorbeschouwing">
+            <h2>Voorbeschouwing</h2>
+            <span>Lees vooruit <span aria-hidden="true">→</span></span>
+          </Link>
           <Link className="quiz-link" href="/quiz">
             <h2>Veldritquiz</h2>
             <span>Speel de quiz <span aria-hidden="true">→</span></span>

@@ -1,0 +1,88 @@
+import Link from 'next/link';
+import { connection } from 'next/server';
+import SiteFrame from '@/components/site-frame';
+import { previewSchedule, type Preview } from '@/lib/previews';
+
+export const metadata = {
+  title: 'Voorbeschouwing | Cross Punt',
+  description: 'Voorbeschouwingen voor de elitevrouwen en elitemannen in de Wereldbeker, Superprestige, X2O Trofee, het BK en het WK.',
+};
+
+const dates = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const formatDate = (date: string) => dates.format(new Date(date));
+
+function RaceInfo({ preview }: { preview: Preview }) {
+  const { entry, category } = preview;
+  return (
+    <div className="meta">
+      <span>{category === 'women' ? 'Elitevrouwen' : 'Elitemannen'}</span>
+      <time dateTime={entry.date}>{formatDate(entry.date)}</time>
+      {entry.time !== '00:00' && <span>Start om {entry.time} uur</span>}
+    </div>
+  );
+}
+
+function PreviewArticle({ preview }: { preview: Preview }) {
+  const { entry, ranking, timed } = preview;
+  const leader = ranking?.results[0];
+  const second = ranking?.results[1];
+  return (
+    <article className="article-content">
+      <div className="article-header">
+        <Link className="eyebrow" href="/voorbeschouwing">Alle voorbeschouwingen</Link>
+        <div className="preview-event">{preview.name}</div>
+        <h1>{preview.title}</h1>
+        <RaceInfo preview={preview} />
+      </div>
+      <p>{preview.lead}</p>
+      <p>{preview.angle}</p>
+      {ranking && leader && second && (
+        <>
+          <h2>De stand na {formatDate(ranking.date)}</h2>
+          <p>
+            {timed
+              ? `${leader.name} leidt met een totaaltijd van ${leader.value}. ${second.name} volgt op ${second.value}.`
+              : `${leader.name} staat bovenaan met ${leader.value} punten. ${second.name} telt ${second.value} punten.`}
+            {' '}<Link href="/klassementen">Bekijk het klassement</Link>
+          </p>
+        </>
+      )}
+      <p className="preview-links">
+        <a href={preview.source}>Wedstrijdinfo</a>
+        {entry.source && <a href={entry.source}>Deelnemerslijst</a>}
+        <Link href="/kalender">Kalender</Link>
+      </p>
+    </article>
+  );
+}
+
+export default async function PreviewPage({ searchParams }: { searchParams: Promise<{ wedstrijd?: string }> }) {
+  await connection();
+  const { wedstrijd } = await searchParams;
+  const { published, next } = previewSchedule(new Date());
+  const selected = published.find(preview => String(preview.entry.id) === wedstrijd);
+  return (
+    <SiteFrame>
+      <main className="container page-shell">
+        {selected ? <PreviewArticle preview={selected} /> : (
+          <>
+            <h1 className="page-title">Voorbeschouwing</h1>
+            {wedstrijd && <p className="calendar-info">Deze voorbeschouwing is nog niet beschikbaar.</p>}
+            {next && <p className="calendar-info">Volgende voorbeschouwing · {next.name} op {formatDate(next.entry.date)} om 8 uur Belgische tijd</p>}
+            <div className="preview-grid">
+              {published.map(preview => (
+                <Link key={preview.entry.id} href={`/voorbeschouwing?wedstrijd=${preview.entry.id}`} className="preview-card">
+                  <p className="preview-event">{preview.name}</p>
+                  <RaceInfo preview={preview} />
+                  <h2>{preview.title}</h2>
+                  <p>{preview.lead}</p>
+                  <strong>Lees de voorbeschouwing <span aria-hidden="true">→</span></strong>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
+      </main>
+    </SiteFrame>
+  );
+}
