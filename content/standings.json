@@ -583,21 +583,21 @@
         "source": "Cyclocross24"
       },
       "men": {
-        "round": 5,
+        "round": 6,
         "total": 8,
-        "date": "2026-12-06",
+        "date": "2026-12-25",
         "results": [
           {
             "name": "Joran Wyseure",
-            "value": "65"
+            "value": "80"
+          },
+          {
+            "name": "Felipe Orts",
+            "value": "69"
           },
           {
             "name": "Kevin Kuhn",
             "value": "58"
-          },
-          {
-            "name": "Felipe Orts Lloret",
-            "value": "56"
           },
           {
             "name": "Michael Vanthourenhout",
@@ -612,6 +612,10 @@
             "value": "40"
           },
           {
+            "name": "Yordi Corsus",
+            "value": "36"
+          },
+          {
             "name": "Jente Michels",
             "value": "27"
           },
@@ -620,7 +624,7 @@
             "value": "24"
           },
           {
-            "name": "Victor van de Putte",
+            "name": "Victor Van de Putte",
             "value": "23"
           },
           {
@@ -628,8 +632,12 @@
             "value": "22"
           },
           {
-            "name": "Yordi Corsus",
-            "value": "22"
+            "name": "Clement Horny",
+            "value": "21"
+          },
+          {
+            "name": "Wout Janssen",
+            "value": "21"
           },
           {
             "name": "Ryan Kamp",
@@ -640,8 +648,16 @@
             "value": "14"
           },
           {
-            "name": "Clément Horny",
-            "value": "12"
+            "name": "Kay De Bruyckere",
+            "value": "14"
+          },
+          {
+            "name": "Mats Vanden Eynde",
+            "value": "13"
+          },
+          {
+            "name": "Giel Lejeune",
+            "value": "11"
           },
           {
             "name": "Toon Vandebosch",
@@ -649,10 +665,6 @@
           },
           {
             "name": "Guus van den Eijnden",
-            "value": "11"
-          },
-          {
-            "name": "Giel Lejeune",
             "value": "11"
           },
           {
@@ -664,11 +676,15 @@
             "value": "10"
           },
           {
-            "name": "Wout Janssen",
+            "name": "Jari Van Lee",
+            "value": "10"
+          },
+          {
+            "name": "Gianni Vermeersch",
             "value": "9"
           },
           {
-            "name": "Kay de Bruyckere",
+            "name": "Lander Loockx",
             "value": "8"
           },
           {
@@ -676,19 +692,23 @@
             "value": "8"
           },
           {
-            "name": "Lander Loockx",
+            "name": "Anton Ferdinande",
             "value": "8"
           },
           {
-            "name": "Anton Ferdinande",
-            "value": "6"
+            "name": "Quinten Hermans",
+            "value": "8"
           },
           {
-            "name": "Ryan Laenen",
-            "value": "5"
+            "name": "Tim Merlier",
+            "value": "7"
           },
           {
             "name": "Pim Ronhaar",
+            "value": "5"
+          },
+          {
+            "name": "Ryan Laenen",
             "value": "5"
           },
           {
@@ -700,16 +720,24 @@
             "value": "4"
           },
           {
-            "name": "Gianni Vermeersch",
+            "name": "Arne Baers",
             "value": "4"
-          },
-          {
-            "name": "Sil de Brauwere",
-            "value": "3"
           },
           {
             "name": "Lars Daelmans",
             "value": "3"
+          },
+          {
+            "name": "Sil De Brauwere",
+            "value": "3"
+          },
+          {
+            "name": "Eric Brunner (USA",
+            "value": "3"
+          },
+          {
+            "name": "Stefano Viezzi",
+            "value": "2"
           },
           {
             "name": "Laurens Sweeck",
@@ -720,15 +748,11 @@
             "value": "2"
           },
           {
-            "name": "Mats Vanden Eynde",
-            "value": "2"
+            "name": "Loïc Vanlaere",
+            "value": "1"
           },
           {
-            "name": "Stefano Viezzi",
-            "value": "2"
-          },
-          {
-            "name": "Loic Vanlaere",
+            "name": "Ward Huybs",
             "value": "1"
           }
         ]
