@@ -1,0 +1,174 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { standings, type Category } from '@/lib/standings';
+import { belgianTime, categories, compare, isOpen, races, riderKey, riders, type Race } from '@/lib/riders';
+
+const names = { women: riders('women'), men: riders('men') };
+const dateFormat = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const formatDate = (date: string) => dateFormat.format(new Date(date));
+const storageKey = 'cross-punt:predictions:v1';
+
+function RiderSelect({ label, category, value, exclude, onChange }: {
+  label: string;
+  category: Category;
+  value: string;
+  exclude?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="rider-select">
+      {label}
+      <select value={value} onChange={event => onChange(event.target.value)}>
+        {!value && <option value="">Kies een renner</option>}
+        {names[category].map(name => (
+          <option key={name} disabled={name === exclude}>{name}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Comparison({ category }: { category: Category }) {
+  const leaders = standings[0][category].results;
+  const [first, setFirst] = useState(leaders[0].name);
+  const [second, setSecond] = useState(leaders[1].name);
+  return (
+    <>
+      <div className="rider-pair">
+        <RiderSelect label="Eerste renner" category={category} value={first} exclude={second} onChange={setFirst} />
+        <RiderSelect label="Tweede renner" category={category} value={second} exclude={first} onChange={setSecond} />
+      </div>
+      <div className="comparison-grid" aria-live="polite">
+        {standings.map(series => {
+          const ranking = series[category];
+          const values = compare(ranking, series.timed, first, second);
+          return (
+            <article key={series.id} className="comparison-card">
+              <h3>{series.title}</h3>
+              <p className="standings-round">Manche {ranking.round} · {formatDate(ranking.date)}</p>
+              <dl>
+                <div><dt>{first}</dt><dd>{values.first}</dd></div>
+                <div><dt>{second}</dt><dd>{values.second}</dd></div>
+              </dl>
+              <p className="comparison-gap">{values.difference}</p>
+            </article>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+type Picks = Record<string, string>;
+
+function Prediction({ race, category, now, saved, save }: {
+  race: Race[Category];
+  category: Category;
+  now: string;
+  saved?: string;
+  save: (name: string) => void;
+}) {
+  const [choice, setChoice] = useState(saved ?? '');
+  const open = isOpen(race, now);
+  const correct = saved && race.winner && riderKey(saved) === riderKey(race.winner);
+  return (
+    <section className="prediction-card">
+      <h3>{categories[category]}</h3>
+      <p className="standings-round">
+        {formatDate(race.date)}{open ? ` · Sluit om ${race.time} uur` : ' · Voorspelling gesloten'}
+      </p>
+      {open && (
+        <div className="prediction-form">
+          <RiderSelect label="Jouw winnaar" category={category} value={choice} onChange={setChoice} />
+          <button type="button" disabled={!choice || choice === saved} onClick={() => save(choice)}>
+            {saved ? 'Wijzig voorspelling' : 'Bewaar voorspelling'}
+          </button>
+        </div>
+      )}
+      <div aria-live="polite" className="prediction-status">
+        {saved && <p>Jouw voorspelling <strong>{saved}</strong>{open && ' · Bewaard'}</p>}
+        {race.winner ? (
+          <p>Winnaar <strong>{race.winner}</strong>{saved && (correct ? ' · Juist voorspeld!' : ' · Verkeerd voorspeld')}</p>
+        ) : !open && <p>Wachten op de uitslag.</p>}
+      </div>
+    </section>
+  );
+}
+
+export default function RiderTools({ initialTime }: { initialTime: string }) {
+  const [category, setCategory] = useState<Category>('women');
+  const [now, setNow] = useState(initialTime);
+  const [race, setRace] = useState(() => races.find(item =>
+    isOpen(item.women, initialTime) || isOpen(item.men, initialTime)
+  ) ?? races.at(-1)!);
+  const [picks, setPicks] = useState<Picks>({});
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
+      if (stored && typeof stored === 'object') {
+        const valid: Picks = {};
+        for (const [id, value] of Object.entries(stored)) {
+          if (typeof value === 'string') valid[id] = value;
+        }
+        setPicks(valid);
+      }
+    } catch {
+      setError('Je browser kan de voorspellingen niet laden.');
+    }
+    const timer = setInterval(() => setNow(belgianTime(new Date())), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  function save(entry: Race[Category], name: string) {
+    const current = belgianTime(new Date());
+    setNow(current);
+    if (!isOpen(entry, current)) return;
+    try {
+      const updated = { ...picks, [entry.id]: name };
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      setPicks(updated);
+      setError('');
+    } catch {
+      setError('Je browser kon de voorspelling niet bewaren.');
+    }
+  }
+
+  return (
+    <>
+      <div className="rider-switch" role="group" aria-label="Categorie">
+        {(['women', 'men'] as const).map(key => (
+          <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>
+            {categories[key]}
+          </button>
+        ))}
+      </div>
+      <Comparison key={category} category={category} />
+      <section id="voorspellen" className="reports">
+        <div className="section-header"><h2>Voorspel de winnaars</h2></div>
+        <p className="calendar-info">Je voorspellingen blijven in deze browser. Alle tijden zijn Belgisch.</p>
+        <p className="calendar-info">De keuzelijst bevat renners uit de klassementen en winnaars uit de kalender.</p>
+        <label className="rider-select race-choice">
+          Wedstrijd
+          <select value={race.women.id} onChange={event => {
+            const selected = races.find(item => item.women.id === Number(event.target.value));
+            if (selected) setRace(selected);
+          }}>
+            {races.map(item => (
+              <option key={item.women.id} value={item.women.id}>{formatDate(item.women.date)} · {item.name}</option>
+            ))}
+          </select>
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <div className="rider-pair">
+          {(['women', 'men'] as const).map(key => (
+            <Prediction key={race[key].id} race={race[key]} category={key} now={now}
+              saved={picks[race[key].id]} save={name => save(race[key], name)} />
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}

@@ -348,3 +348,65 @@ img { display: block; max-width: 100%; }
   .quiz-link { padding: 16px; }
   .quiz-link > span { font-size: 14px; }
 }
+
+.home-tools, .rider-pair, .comparison-grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-tools { margin-top: 32px; }
+.home-tools .quiz-link { margin: 0; gap: 10px; }
+.rider-switch { display: flex; gap: 8px; margin-bottom: 20px; }
+.rider-switch button, .prediction-form button {
+  padding: 12px 18px;
+  border: 0;
+  background: #edf0f3;
+  color: var(--ink);
+  font-weight: bold;
+}
+.rider-switch button[aria-pressed="true"], .prediction-form button:enabled { background: var(--yellow); }
+.rider-select { display: grid; gap: 8px; font-size: 15px; font-weight: bold; }
+.rider-select select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: white;
+  border: 1px solid #aeb8c3;
+  color: var(--ink);
+  font: 16px Arial, sans-serif;
+}
+.comparison-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 24px; }
+.comparison-card, .prediction-card {
+  background: #f3f5f7;
+  border-top: 4px solid var(--ink);
+  padding: 20px;
+}
+.comparison-card h3, .prediction-card h3 { font-size: 28px; }
+.comparison-card dl { margin: 18px 0; }
+.comparison-card dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 0;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.comparison-card dd { margin: 0; white-space: nowrap; font-weight: bold; font-variant-numeric: tabular-nums; }
+.comparison-gap { font-weight: bold; line-height: 1.4; }
+.race-choice { margin: 18px 0; max-width: 610px; }
+.prediction-form { display: grid; gap: 14px; margin-top: 20px; }
+.prediction-form button:disabled { color: var(--muted); cursor: default; background: var(--line); }
+.prediction-status p { margin-top: 16px; line-height: 1.45; }
+@media (min-width: 801px) and (max-width: 1040px) {
+  .site-header-inner { flex-wrap: wrap; gap: 4px; padding-top: 8px; }
+  .site-nav { order: 1; width: 100%; justify-content: space-between; }
+  .site-nav a { padding: 8px 0 14px; }
+}
+@media (max-width: 950px) {
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .home-tools, .rider-pair { grid-template-columns: 1fr; gap: 14px; }
+  .site-nav { flex-wrap: wrap; justify-content: flex-start; gap: 0 14px; }
+  .comparison-card, .prediction-card { padding: 16px; }
+}
