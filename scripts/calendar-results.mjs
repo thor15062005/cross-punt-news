@@ -2,13 +2,19 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const path = 'content/calendar.json';
 
-export async function pendingRaces(day) {
+export async function pendingRaces(day, existing) {
   const { events } = JSON.parse(await readFile(path, 'utf8'));
   const earliest = new Date(Date.parse(day) - 7 * 86400000).toISOString().slice(0, 10);
   return events.flatMap(event => ['women', 'men'].flatMap(category => {
     const race = event[category];
-    if (!race || race.winner || race.cancelled || race.date < earliest || race.date > day) return [];
-    return [{ name: event.name, date: race.date, category: category === 'women' ? 'vrouwen' : 'mannen' }];
+    if (!race || race.cancelled || race.date < earliest || race.date > day || race.date < '2026-12-23') return [];
+    const label = category === 'women' ? 'vrouwen' : 'mannen';
+    const place = event.name.split(' - ')[0].replace(/^(Superprestige|UCI Wereldbeker|X2O Trofee) /, '');
+    const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const report = existing.includes(`${race.date}-${slug}-elite-${label}.mdoc`);
+    if (report && race.winner) return [];
+    return [{ name: event.name, date: race.date, category: label, winner: race.winner, report,
+              results: `https://cyclocross24.com/nl/race/${race.id}/` }];
   }));
 }
 

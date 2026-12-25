@@ -45,7 +45,7 @@ const properties = {
   },
 };
 
-const pending = edition === 'races' ? await pendingRaces(day) : [];
+const pending = edition === 'races' ? await pendingRaces(day, existing) : [];
 const raceAssignment = 'Controleer de internationale UCI-veldritkalender en definitieve resultaten van de afgelopen zeven dagen. Schrijf maximaal vier nieuwe Nederlandstalige verslagen, per wedstrijd afzonderlijk voor elitevrouwen en elitemannen. Begin bij de recentste nog niet gepubliceerde wedstrijden. Vul raceDate met de echte wedstrijddatum als JJJJ-MM-DD, raceLocation met de plaatsnaam en raceCategory met vrouwen of mannen. Gebruik alleen wedstrijden vanaf 23 december 2026. Geef voor de kalender de exacte naam uit de lijst in calendarName als de wedstrijd overeenkomt. Geef anders een lege tekst. Geef ook kandidaten zonder herbruikbare foto terug.';
 const dailyTopics = {
   news: 'Zoek actueel veldritnieuws, zoals een bevestigde ploegwissel of een nieuwe seizoensplanning.',
@@ -297,7 +297,8 @@ async function prepare(assignment) {
 
 for (const [index, topic] of attempts.entries()) {
   if (searchDeadline.aborted) break;
-  const assignment = edition === 'races' ? topic : `${topic}
+  const assignment = edition === 'races' ? `${topic}
+Controleer de opgegeven uitslaglinks en de officiële wedstrijdsite. Een bekende winnaar betekent dat de kalender al is bijgewerkt. Zoek ook voor die wedstrijden een verslag als report false is. Neem geen reeds gepubliceerd verslag opnieuw op.` : `${topic}
 Er zijn nog ${remaining - written.length} nieuwsartikels nodig. Schrijf maximaal drie korte oorspronkelijke Nederlandstalige artikels over verschillende onderwerpen en renners, geen wedstrijdverslagen. Kies andere onderwerpen dan de bestaande artikels.
 Gebruik per voorstel minstens twee onafhankelijke, daadwerkelijk geraadpleegde bronnen, waaronder een primaire bron.
 Kies een renner met een vrij gelicentieerde archieffoto op Wikimedia Commons die nog niet op Cross Punt staat.
