@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: '0 18 * * *'
       timezone: Europe/Brussels
+    - cron: '37 20 * * *'
+      timezone: Europe/Brussels
+    - cron: '11 22 * * *'
+      timezone: Europe/Brussels
     - cron: '17 * * * *'
       timezone: Europe/Brussels
   workflow_dispatch:
@@ -50,7 +54,8 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ALLOW_SECOND_DAILY: ${{ github.event_name == 'workflow_dispatch' && (inputs.allow_second_daily_article || !inputs.publish) }}
-          EDITION: ${{ inputs.edition || (github.event.schedule == '0 18 * * *' && 'daily' || 'races') }}
+          EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
+          DAILY_RETRY: ${{ github.event.schedule == '37 20 * * *' && 'career' || github.event.schedule == '11 22 * * *' && 'championship' || '' }}
         run: node scripts/prepare-cyclocross.mjs
       - if: steps.prepare.outputs.prepared == 'true'
         uses: actions/upload-artifact@v4
