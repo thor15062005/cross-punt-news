@@ -23,12 +23,12 @@ export function StandingsPreview() {
         {standings.map(competition => (
           <Link className="leader-card" key={competition.id} href={`/klassementen#${competition.id}`}>
             <h3>{competition.title}</h3>
-            <Round ranking={competition.women} />
+            {competition.women.round === competition.men.round && <Round ranking={competition.women} />}
             {(['women', 'men'] as const).map(category => {
               const leader = competition[category].results[0];
               return (
                 <div className="leader" key={category}>
-                  <span>{categories[category]}</span>
+                  <span>{categories[category]}{competition.women.round !== competition.men.round && ` · M${competition[category].round}`}</span>
                   <strong>{leader.name}</strong>
                   <b>{leader.value}{!competition.timed && ' pt'}</b>
                 </div>
@@ -41,7 +41,8 @@ export function StandingsPreview() {
   );
 }
 
-function RankingTable({ competition, category, ranking }: {
+function RankingTable({ competition, category, ranking, showRound }: {
+  showRound: boolean;
   competition: Competition;
   category: Category;
   ranking: Ranking;
@@ -50,6 +51,7 @@ function RankingTable({ competition, category, ranking }: {
   return (
     <div className="ranking">
       <h3>{label}</h3>
+      {showRound && <Round ranking={ranking} />}
       <table aria-label={`${competition.title} – ${label}`}>
         <thead>
           <tr>
@@ -68,7 +70,7 @@ function RankingTable({ competition, category, ranking }: {
           ))}
         </tbody>
       </table>
-      <a className="ranking-source" href={source(competition.id, category, ranking.round)}>Bron {ranking.round <= 5 ? 'Cyclocross24' : competition.title} · {label}</a>
+      <a className="ranking-source" href={source(competition.id, category, ranking)}>Bron {ranking.round <= 5 ? 'Cyclocross24' : ranking.source ?? competition.title} · {label}</a>
     </div>
   );
 }
@@ -82,10 +84,11 @@ export default function Standings() {
       {standings.map(competition => (
         <section key={competition.id} id={competition.id} className="calendar-month">
           <h2>{competition.title}</h2>
-          <Round ranking={competition.women} />
+          {competition.women.round === competition.men.round && <Round ranking={competition.women} />}
           <div className="rankings">
             {(['women', 'men'] as const).map(category => (
-              <RankingTable key={category} competition={competition} category={category} ranking={competition[category]} />
+              <RankingTable key={category} competition={competition} category={category} ranking={competition[category]}
+                showRound={competition.women.round !== competition.men.round} />
             ))}
           </div>
         </section>

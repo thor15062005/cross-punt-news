@@ -399,29 +399,29 @@
     },
     "superprestige": {
       "women": {
-        "round": 5,
+        "round": 6,
         "total": 8,
-        "date": "2026-12-06",
+        "date": "2026-12-25",
         "results": [
           {
-            "name": "Inge van der Heijden",
-            "value": "65"
+            "name": "Aniek van Alphen",
+            "value": "80"
           },
           {
-            "name": "Aniek van Alphen",
-            "value": "65"
+            "name": "Inge van der Heijden",
+            "value": "74"
           },
           {
             "name": "Denise Betsema",
-            "value": "58"
+            "value": "69"
           },
           {
             "name": "Amandine Fouquenet",
-            "value": "46"
+            "value": "54"
           },
           {
             "name": "Hélène Clauzel",
-            "value": "41"
+            "value": "48"
           },
           {
             "name": "Julie Brouwers",
@@ -445,27 +445,39 @@
           },
           {
             "name": "Rebecca Gariboldi",
-            "value": "19"
+            "value": "23"
+          },
+          {
+            "name": "Marie Schreiber",
+            "value": "23"
           },
           {
             "name": "Kristyna Zemanová",
             "value": "18"
           },
           {
+            "name": "Puck Pieterse",
+            "value": "14"
+          },
+          {
+            "name": "Anniek Mos",
+            "value": "13"
+          },
+          {
+            "name": "Blanka Kata Vas",
+            "value": "13"
+          },
+          {
             "name": "Alicia Franck",
             "value": "12"
           },
           {
-            "name": "Marie Schreiber",
-            "value": "11"
+            "name": "Fleur Moors",
+            "value": "10"
           },
           {
             "name": "Fem van Empel",
             "value": "10"
-          },
-          {
-            "name": "Anniek Mos",
-            "value": "8"
           },
           {
             "name": "Ceylin Del Carmen Alvarado",
@@ -489,6 +501,10 @@
           },
           {
             "name": "Annemarie Worst",
+            "value": "6"
+          },
+          {
+            "name": "Larissa Hartog",
             "value": "6"
           },
           {
@@ -516,6 +532,10 @@
             "value": "3"
           },
           {
+            "name": "Sanne Laurijssen",
+            "value": "3"
+          },
+          {
             "name": "Perrine Clauzel",
             "value": "3"
           },
@@ -524,7 +544,7 @@
             "value": "3"
           },
           {
-            "name": "Sanne Laurijssen",
+            "name": "Carlotta Borello",
             "value": "3"
           },
           {
@@ -532,7 +552,7 @@
             "value": "2"
           },
           {
-            "name": "Jana Dobbelaere",
+            "name": "Kaya Musgrave",
             "value": "2"
           },
           {
@@ -540,7 +560,15 @@
             "value": "2"
           },
           {
+            "name": "Jana Dobbelaere",
+            "value": "2"
+          },
+          {
             "name": "Juline Delcommune",
+            "value": "1"
+          },
+          {
+            "name": "Sofia Rodriguez Revert",
             "value": "1"
           },
           {
@@ -551,7 +579,8 @@
             "name": "Xenna de Bruyckere",
             "value": "1"
           }
-        ]
+        ],
+        "source": "Cyclocross24"
       },
       "men": {
         "round": 5,

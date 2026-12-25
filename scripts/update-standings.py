@@ -84,6 +84,38 @@ def rider_name(raw):
     return ' '.join(parts[index:] + surname)
 
 
+def cyclocross24_superprestige(season, category, race, round_number, total):
+    """Validate the completed round against the race and every rider's points."""
+    code = 'WE' if category == 'women' else 'ME'
+    page = download(f'https://cyclocross24.com/nl/standings/superprestige/{season}/{code}/').decode()
+    if f"data-race='{race['id']}'" not in page:
+        raise ValueError('Onverwachte wedstrijd in het klassement')
+    rows = page.split("class='cx-stnd-row'")[1:]
+    results = []
+    winners = []
+    for row in rows:
+        position = re.search(r"cx-stnd-pos' role='cell'>(\d+)<", row)[1]
+        name = rider_name(unescape(re.search(r"class='rurl'>([^<]+)<", row)[1]))
+        value = int(re.search(r"cx-stnd-pts' role='cell'>(\d+)<", row)[1])
+        points = re.findall(r"cx-stnd-race' role='cell'>([^<]+)<", row)
+        if len(points) != total or points[round_number - 1] == '&nbsp;':
+            return None
+        scores = [0 if p == '-' else int(p) for p in points[:round_number]]
+        if (int(position) != len(results) + 1 or sum(scores) != value
+                or any(p != '&nbsp;' for p in points[round_number:])
+                or (results and value > int(results[-1]['value']))):
+            raise ValueError('Ongeldige Superprestige-stand')
+        if scores[-1] == 15:
+            winners.append(name)
+        results.append({'name': name, 'value': str(value)})
+    if len(winners) != 1 or (race.get('winner') and race['winner'] != winners[0]):
+        raise ValueError('Winnaar komt niet overeen met het klassement')
+    race['winner'] = winners[0]
+    print(f"Cyclocross24 {category}: {winners[0]} wint, {results[0]['name']} leidt met {results[0]['value']} punten")
+    return {'round': round_number, 'total': total, 'date': race['date'],
+            'results': results, 'source': 'Cyclocross24'}
+
+
 def world_cup(text, category, dates):
     if f'{category.title()} Elite' not in text or 'Individual Standings' not in text:
         raise ValueError('Wrong World Cup category')
@@ -170,7 +202,7 @@ def refresh(key, url, dates, season, saved):
             raise ValueError('Invalid round')
         rankings[category] = {'round': round_number, 'total': len(dates),
                               'date': dates[round_number - 1], 'results': results}
-    if rankings['women']['round'] < saved['women']['round']:
+    if key != 'superprestige' and any(rankings[c]['round'] < saved[c]['round'] for c in CATEGORIES):
         raise ValueError('Older standings than published')
     if rankings['women']['round'] != rankings['men']['round']:
         raise ValueError('Different rounds')
@@ -202,17 +234,29 @@ def main():
         dates = sorted(e['women']['date'] for e in events if e['name'].startswith(prefix))
         saved = snapshot['rankings'][key]
         expected = sum(date <= today for date in dates)
-        if not check and expected <= saved['women']['round']:
+        if not check and all(expected <= saved[c]['round'] for c in CATEGORIES):
             print(f'{key}: up-to-date through round {saved["women"]["round"]}')
             continue
         try:
             rankings = refresh(key, url, dates, snapshot['season'], saved)
             if rankings['women']['round'] < expected:
                 print(f'{key}: wacht op de officiële stand na manche {expected}')
-            if rankings['women']['round'] > saved['women']['round']:
-                snapshot['rankings'][key] = rankings
+            for category in CATEGORIES:
+                if rankings[category]['round'] > saved[category]['round']:
+                    saved[category] = rankings[category]
         except Exception as error:
             errors.append(f'{key}: {error}')
+        if key == 'superprestige' and expected:
+            event = next(e for e in events if e['name'].startswith(prefix) and e['women']['date'] == dates[expected - 1])
+            for category in CATEGORIES:
+                if saved[category]['round'] >= expected and event[category].get('winner'):
+                    continue
+                try:
+                    ranking = cyclocross24_superprestige(snapshot['season'], category, event[category], expected, len(dates))
+                    if ranking and saved[category]['round'] < expected:
+                        saved[category] = ranking
+                except Exception as error:
+                    print(f'Cyclocross24 {category}: {error}. Controleer officiële bron.')
     if not check:
         CALENDAR.write_text(json.dumps(calendar, ensure_ascii=False, indent=2) + '\n')
         TARGET.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n')
