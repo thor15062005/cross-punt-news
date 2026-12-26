@@ -2,6 +2,8 @@ name: Publiceer veldritnieuws
 
 on:
   schedule:
+    - cron: '0 12 26 12 *'
+      timezone: Europe/Brussels
     - cron: '7 9 * * *'
       timezone: Europe/Brussels
     - cron: '6 13 * * *'
@@ -50,6 +52,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       prepared: ${{ steps.prepare.outputs.prepared }}
+      extra: ${{ steps.prepare.outputs.extra }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,6 +71,7 @@ jobs:
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
           PREVIEW_DAY: ${{ inputs.preview_day }}
+          NOON_PUBLICATION: ${{ github.event.schedule == '0 12 26 12 *' }}
           EXTRA_ARTICLE: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.publish && inputs.extra_article && inputs.preview_day == '' }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
           DAILY_SLOT: >-
@@ -106,13 +110,13 @@ jobs:
           path: generated-cyclocross
       - name: Controleer bestanden en productiebuild
         env:
-          EXTRA_ARTICLE: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.publish && inputs.extra_article && inputs.preview_day == '' }}
+          EXTRA_ARTICLE: ${{ needs.prepare.outputs.extra }}
         run: |
           node scripts/install-cyclocross.mjs
           npm ci --no-audit
           npm run build
       - name: Controleer alle testartikels en foto's via de productiebuild
-        if: inputs.preview_day != '' || inputs.extra_article
+        if: inputs.preview_day != '' || needs.prepare.outputs.extra == 'true' || needs.prepare.outputs.extra == 'noon'
         env:
           PREVIEW_DAY: ${{ inputs.preview_day }}
           CHECK_BUILD: 'true'

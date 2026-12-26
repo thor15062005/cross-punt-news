@@ -19,6 +19,11 @@ export async function dailyTarget(day) {
   return await isRaceDay(day) ? 2 : 3;
 }
 
+export function dailyCeiling(day, target, extra) {
+  if (extra === 'noon' && day === '2026-12-26') return 4;
+  return target + Number(extra === 'true');
+}
+
 export function dailyCount(files, day) {
   return [...files].filter(name => name.startsWith(`veldritfeit-${day}-`) && name.endsWith('.mdoc')).length;
 }

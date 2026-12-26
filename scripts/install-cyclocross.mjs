@@ -1,6 +1,6 @@
 import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { publishedPhotos } from './article-photos.mjs';
-import { belgianDay, dailyCount, dailyTarget } from './daily-articles.mjs';
+import { belgianDay, dailyCeiling, dailyCount, dailyTarget } from './daily-articles.mjs';
 import { installResults } from './calendar-results.mjs';
 import { verifiedRaces } from './verified-races.mjs';
 
@@ -36,8 +36,11 @@ for (const slug of slugs) {
   if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
     throw new Error('Onbekend artikeltype.');
   }
-  const extra = process.env.EXTRA_ARTICLE === 'true' && slugs.length === 1 && daily?.[1] === belgianDay();
-  if (daily && dailyCount(current, daily[1]) >= await dailyTarget(daily[1]) + Number(extra)) continue;
+  const extra = slugs.length === 1 && daily?.[1] === belgianDay() ? process.env.EXTRA_ARTICLE : '';
+  if (daily) {
+    const ceiling = dailyCeiling(daily[1], await dailyTarget(daily[1]), extra);
+    if (dailyCount(current, daily[1]) >= ceiling) continue;
+  }
 
   const name = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
   const source = `${root}/articles/${article}`;

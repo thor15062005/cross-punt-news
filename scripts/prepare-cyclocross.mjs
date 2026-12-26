@@ -1,13 +1,18 @@
 import { mkdir, readFile, readdir, writeFile, appendFile } from 'node:fs/promises';
 import { dailyStories } from './daily-stories.mjs';
 import { publishedPhotos } from './article-photos.mjs';
-import { belgianDay, dailyCount, dailyTarget, isRaceDay } from './daily-articles.mjs';
+import { belgianDay, dailyCeiling, dailyCount, dailyTarget, isRaceDay } from './daily-articles.mjs';
 import { verifiedRaces } from './verified-races.mjs';
 
 const day = process.env.PREVIEW_DAY || belgianDay();
 const edition = process.env.EDITION;
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
+const noonPublication = process.env.NOON_PUBLICATION === 'true';
+if (noonPublication && day !== '2026-12-26') {
+  console.log('De eenmalige middagpublicatie is verlopen.');
+  process.exit(0);
+}
 
 if (!['daily', 'races'].includes(edition)) throw new Error('Onbekende rubriek.');
 if (process.env.PREVIEW_DAY && (edition !== 'daily' || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
@@ -23,10 +28,11 @@ const count = dailyCount(existing, day);
 const target = edition === 'daily' ? await dailyTarget(day) : 0;
 const slot = process.env.DAILY_SLOT;
 const limit = slot === 'morning' ? 1 : slot === 'afternoon' ? target - 1 : target;
-const extra = edition === 'daily' && process.env.EXTRA_ARTICLE === 'true';
-const remaining = extra ? Math.min(1, target + 1 - count) : limit - count;
+const extra = noonPublication ? 'noon' : process.env.EXTRA_ARTICLE;
+const ceiling = dailyCeiling(day, target, extra);
+const remaining = ceiling > target ? Math.min(1, ceiling - count) : limit - count;
 if (edition === 'daily') {
-  console.log(`Dagdoel: ${target}. Al gepubliceerd: ${count}. Doel voor deze ronde: ${extra ? target + 1 : limit}.`);
+  console.log(`Dagdoel: ${target}. Al gepubliceerd: ${count}. Doel voor deze ronde: ${ceiling > target ? ceiling : limit}.`);
   if (remaining <= 0) {
     console.log('Het publicatiedoel voor deze ronde is bereikt.');
     process.exit(0);
@@ -184,5 +190,5 @@ if (!written.length && !results.length) {
 await mkdir(root, { recursive: true });
 await writeFile(`${root}/results.json`, JSON.stringify(results));
 await writeFile(`${root}/manifest.json`, JSON.stringify(written));
-await appendFile(process.env.GITHUB_OUTPUT, 'prepared=true\n');
+await appendFile(process.env.GITHUB_OUTPUT, `prepared=true\nextra=${extra || 'false'}\n`);
 console.log(`${written.length} artikel(s) en ${results.length} kalenderuitslagen klaar voor de build.`);
