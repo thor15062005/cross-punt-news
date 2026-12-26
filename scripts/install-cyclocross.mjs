@@ -1,7 +1,8 @@
 import { copyFile, readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { publishedPhotos } from './article-photos.mjs';
-import { dailyCount, dailyTarget } from './daily-articles.mjs';
+import { belgianDay, dailyCount, dailyTarget } from './daily-articles.mjs';
 import { installResults } from './calendar-results.mjs';
+import { verifiedRaces } from './verified-races.mjs';
 
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
@@ -15,6 +16,15 @@ const imageNames = slugs.length ? await readdir(`${root}/images`) : [];
 const current = new Set(await readdir('content/articles'));
 const installed = [];
 const photos = await publishedPhotos();
+if (!Array.isArray(results) || results.length > 4) throw new Error('Ongeldige kalenderuitslagen.');
+if (results.length || slugs.some(slug => !slug.startsWith('veldritfeit-'))) {
+  const confirmed = await verifiedRaces(belgianDay(), [...current]);
+  for (const result of results) {
+    const match = confirmed.find(race => ['name', 'date', 'category', 'winner', 'pdf', 'slug']
+      .every(key => race[key] === result[key]));
+    if (!match) throw new Error('Uitslag niet bevestigd bij publicatie.');
+  }
+}
 
 for (const slug of slugs) {
   if (typeof slug !== 'string' || slug.length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
@@ -34,6 +44,12 @@ for (const slug of slugs) {
     throw new Error('Artikel of foto overschrijdt de publicatievoorwaarden.');
   }
   const text = await readFile(source, 'utf8');
+  if (!daily) {
+    const race = results.find(result => result.slug === slug);
+    if (!race || !text.includes(`[Officiële uitslag](${race.pdf})`) || !text.includes(`Archieffoto van ${race.winner}.`)) {
+      throw new Error('Wedstrijdverslag zonder bevestigde uitslag of juiste winnaar.');
+    }
+  }
   const category = daily ? 'Nieuws' : 'Wedstrijdverslagen';
   if (!text.includes(`\ncategory: ${category}\n`) || !text.includes(`\nhero: ${site}/images/${name}\n`) ||
       !text.includes('https://commons.wikimedia.org/wiki/') || !text.includes('creativecommons.org/licenses/')) {

@@ -1,4 +1,5 @@
 import calendar from '../../content/calendar.json';
+import startTimes from '../../content/race-starts.json';
 import startlists from '../../content/startlists.json';
 import { standings, type Category, type Ranking } from './standings';
 
@@ -46,25 +47,6 @@ export function compare(ranking: Ranking, timed: boolean, first: string, second:
   return { first: a?.label ?? 'Geen plaats', second: b?.label ?? 'Geen plaats', difference };
 }
 
-const startTimes: Record<string, [string, string]> = {
-  '2026-12-25': ['13:40', '15:10'],
-  '2026-12-26': ['13:40', '15:10'],
-  '2026-12-27': ['13:40', '15:10'],
-  '2026-12-29': ['13:40', '15:10'],
-  '2026-12-30': ['18:30', '20:00'],
-  '2027-01-01': ['13:45', '15:00'],
-  '2027-01-02': ['13:40', '15:10'],
-  '2027-01-03': ['13:40', '15:10'],
-  '2027-01-09': ['15:00', '00:00'],
-  '2027-01-10': ['00:00', '15:15'],
-  '2027-01-17': ['13:40', '15:10'],
-  '2027-01-23': ['13:40', '15:10'],
-  '2027-01-24': ['13:40', '15:10'],
-  '2027-01-30': ['15:10', '00:00'],
-  '2027-01-31': ['00:00', '15:10'],
-  '2027-02-14': ['13:45', '15:00'],
-};
-
 const entries: Record<string, { source: string; riders: string[] }> = startlists;
 
 export const races = calendar.events.filter(event =>
@@ -73,7 +55,7 @@ export const races = calendar.events.filter(event =>
 ).map(event => {
   function entry(category: Category) {
     const race = event[category];
-    const time = startTimes[race.date]?.[category === 'women' ? 0 : 1] ?? '00:00';
+    const time = (startTimes as Record<string, string[]>)[race.date]?.[category === 'women' ? 0 : 1] ?? '00:00';
     const list = entries[race.id];
     const starters = list?.riders.slice().sort((a, b) => a.localeCompare(b, 'nl')) ?? [];
     return { ...race, time, deadline: race.date + 'T' + time, starters, source: list?.source };

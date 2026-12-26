@@ -11,10 +11,10 @@ export async function pendingRaces(day, existing) {
     const label = category === 'women' ? 'vrouwen' : 'mannen';
     const place = event.name.split(' - ')[0].replace(/^(Superprestige|UCI Wereldbeker|X2O Trofee) /, '');
     const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const report = existing.includes(`${race.date}-${slug}-elite-${label}.mdoc`);
+    const reportSlug = `${race.date}-${slug}-elite-${label}`;
+    const report = existing.includes(reportSlug + '.mdoc');
     if (report && race.winner) return [];
-    return [{ name: event.name, date: race.date, category: label, winner: race.winner, report,
-              results: `https://cyclocross24.com/nl/race/${race.id}/` }];
+    return [{ name: event.name, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
   }));
 }
 
