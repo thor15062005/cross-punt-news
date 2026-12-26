@@ -1,6 +1,9 @@
 name: Publiceer veldritnieuws
 
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cyclocross.yml']
   schedule:
     - cron: '0 12 26 12 *'
       timezone: Europe/Brussels
@@ -63,17 +66,17 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/setup-python@v5
-        if: inputs.edition == 'daily' || (github.event_name == 'schedule' && github.event.schedule != '17 * * * *')
+        if: inputs.edition == 'daily' || (github.event_name != 'workflow_dispatch' && github.event.schedule != '17 * * * *')
         with:
           python-version: '3.12'
       - name: Installeer de PDF-lezer voor de officiële klassementen
-        if: inputs.edition == 'daily' || (github.event_name == 'schedule' && github.event.schedule != '17 * * * *')
+        if: inputs.edition == 'daily' || (github.event_name != 'workflow_dispatch' && github.event.schedule != '17 * * * *')
         run: python3 -m pip install --disable-pip-version-check pypdf==7.4.2
       - id: prepare
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
           PREVIEW_DAY: ${{ inputs.preview_day }}
-          NOON_PUBLICATION: ${{ github.event.schedule == '0 12 26 12 *' || github.event.schedule == '23,47 12 26 12 *' }}
+          NOON_PUBLICATION: ${{ github.event_name == 'push' || github.event.schedule == '0 12 26 12 *' || github.event.schedule == '23,47 12 26 12 *' }}
           EXTRA_ARTICLE: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.publish && inputs.extra_article && inputs.preview_day == '' }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
           DAILY_SLOT: >-
@@ -128,7 +131,7 @@ jobs:
           trap 'kill "$server"' EXIT
           node scripts/check-cyclocross-live.mjs
       - name: Publiceer via GitHub
-        if: github.event_name == 'schedule' || (inputs.publish && inputs.preview_day == '')
+        if: github.event_name == 'schedule' || (github.event_name == 'push' && needs.prepare.outputs.extra == 'noon') || (inputs.publish && inputs.preview_day == '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
