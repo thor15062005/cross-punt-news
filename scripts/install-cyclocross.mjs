@@ -42,29 +42,36 @@ for (const slug of slugs) {
     if (dailyCount(current, daily[1]) >= ceiling) continue;
   }
 
-  const name = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
+  const uploaded = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
   const source = `${root}/articles/${article}`;
-  if (!name || (await stat(source)).size > 50_000 || (await stat(`${root}/images/${name}`)).size > 10 * 1024 * 1024) {
+  if ((await stat(source)).size > 50_000 || (uploaded && (await stat(`${root}/images/${uploaded}`)).size > 10 * 1024 * 1024)) {
     throw new Error('Artikel of foto overschrijdt de publicatievoorwaarden.');
   }
   const text = await readFile(source, 'utf8');
+  const name = text.match(/^hero: https:\/\/cross-punt-news\.vercel\.app\/images\/([a-z0-9-]+\.(?:jpg|png))$/m)?.[1];
+  const caption = text.match(/^\*Archieffoto van .+$/m)?.[0];
+  const subject = caption?.match(/^\*Archieffoto van (.+?)(?: in | uit |\.)/)?.[1];
   if (!daily) {
     const race = results.find(result => result.slug === slug);
-    if (!race || !text.includes(`[Officiële uitslag](${race.pdf})`) || !text.includes(`Archieffoto van ${race.winner}.`)) {
+    if (!race || !text.includes(`[Officiële uitslag](${race.pdf})`) || subject !== race.winner) {
       throw new Error('Wedstrijdverslag zonder bevestigde uitslag of juiste winnaar.');
     }
   }
   const category = daily ? 'Nieuws' : 'Wedstrijdverslagen';
-  if (!text.includes(`\ncategory: ${category}\n`) || !text.includes(`\nhero: ${site}/images/${name}\n`) ||
+  if (!name || !subject || !text.includes(`\ncategory: ${category}\n`) || !text.includes(`\nhero: ${site}/images/${name}\n`) ||
       !text.includes('https://commons.wikimedia.org/wiki/') || !text.includes('creativecommons.org/licenses/')) {
     throw new Error('Rubriek, omslag of fotovermelding ontbreekt.');
   }
   const credit = text.match(/commons\.wikimedia\.org\/wiki\/(File(?::|%3A)[^\s)#?]+)/i);
-  if (!credit || !photos.reserve(decodeURIComponent(credit[1]), await readFile(`${root}/images/${name}`))) {
-    throw new Error(`Foto voor ${slug} is al gebruikt of heeft geen geldig bronbestand.`);
+  if (uploaded) {
+    if (uploaded !== name || !credit || !photos.reserve(decodeURIComponent(credit[1]), await readFile(`${root}/images/${name}`))) {
+      throw new Error(`Foto voor ${slug} is al gebruikt of heeft geen geldig bronbestand.`);
+    }
+    await copyFile(`${root}/images/${name}`, `public/images/${name}`);
+  } else if (!photos.reuse(subject, name, caption)) {
+    throw new Error(`Geen eerder geverifieerde foto met dezelfde bronvermelding voor ${slug}.`);
   }
   await copyFile(source, `content/articles/${article}`);
-  await copyFile(`${root}/images/${name}`, `public/images/${name}`);
   current.add(article);
   installed.push({ slug, name, section: daily ? '/articles' : '/wedstrijdverslagen' });
 }

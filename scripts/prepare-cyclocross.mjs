@@ -135,17 +135,17 @@ function slugify(value) {
 
 const written = [];
 const results = [];
-async function writeArticle(slug, article, sources) {
-  const photo = await getPhoto(article.photoSubject, article.photo).catch(error => {
+async function writeArticle(slug, article, sources, reuse = false) {
+  const photo = reuse ? photos.reuse(article.photoSubject) : await getPhoto(article.photoSubject, article.photo).catch(error => {
     console.log(`Foto voor ${slug} niet beschikbaar (${error.name}).`);
     return null;
   });
   if (!photo) {
-    console.log(`Kandidaat ${slug} overgeslagen: geen nieuwe, verifieerbare foto.`);
+    console.log(`Geen ${reuse ? 'herbruikbare' : 'nieuwe'} foto voor ${slug}.`);
     return;
   }
-  const filename = `${slug}.${photo.extension}`;
-  const credit = `*Archieffoto van ${safeText(article.photoSubject)}. [${photo.artist} via Wikimedia Commons](https://commons.wikimedia.org/wiki/${encodeURIComponent(photo.title.replaceAll(' ', '_'))}), [${photo.license}](${photo.licenseUrl}).*`;
+  const filename = photo.file ?? `${slug}.${photo.extension}`;
+  const credit = photo.credit ?? `*Archieffoto van ${safeText(article.photoSubject)}. [${photo.artist} via Wikimedia Commons](https://commons.wikimedia.org/wiki/${encodeURIComponent(photo.title.replaceAll(' ', '_'))}), [${photo.license}](${photo.licenseUrl}).*`;
   const content = [
     '---', `title: ${JSON.stringify(safeText(article.title))}`, `summary: ${JSON.stringify(safeText(article.summary))}`,
     'author: Redactie Cross Punt', `category: ${edition === 'daily' ? 'Nieuws' : 'Wedstrijdverslagen'}`,
@@ -157,7 +157,8 @@ async function writeArticle(slug, article, sources) {
   await mkdir(`${root}/articles`, { recursive: true });
   await mkdir(`${root}/images`, { recursive: true });
   await writeFile(`${root}/articles/${slug}.mdoc`, content);
-  await writeFile(`${root}/images/${filename}`, photo.bytes);
+  if (reuse) console.log(`Eerder gebruikte foto voor ${slug}: ${filename}`);
+  else await writeFile(`${root}/images/${filename}`, photo.bytes);
   written.push(slug);
 }
 
@@ -166,10 +167,13 @@ if (edition === 'races') {
   for (const race of races.slice(0, 4)) {
     const { name, date, category, winner, pdf, source } = race;
     if (!race.report) {
-      await writeArticle(race.slug, { ...race, photoSubject: winner }, [
+      const article = { ...race, photoSubject: winner };
+      const sources = [
         { title: 'Officiële uitslag', url: pdf },
         { title: 'Uitslagen van de organisator', url: source },
-      ]);
+      ];
+      await writeArticle(race.slug, article, sources);
+      if (!written.includes(race.slug)) await writeArticle(race.slug, article, sources, true);
     }
     results.push({ name, date, category, winner, pdf, slug: race.slug });
   }
@@ -183,14 +187,17 @@ if (edition === 'daily') {
     const name = text.match(/\*Archieffoto van (.+?)(?: in |\.)/)?.[1];
     if (name) subjects.add(normalizeName(name));
   }
-  for (const story of await dailyStories()) {
-    if (searchDeadline.aborted || written.length >= remaining) break;
-    const topic = slugify(story.key);
-    const subject = normalizeName(story.photoSubject);
-    if (subjects.has(subject) || existing.some(file => file.endsWith(`-${topic}.mdoc`))) continue;
-    const slug = `veldritfeit-${day}-${topic}`;
-    await writeArticle(slug, story, story.sources);
-    if (written.includes(slug)) subjects.add(subject);
+  const stories = await dailyStories();
+  for (const reuse of [false, true]) {
+    for (const story of stories) {
+      if (searchDeadline.aborted || written.length >= remaining) break;
+      const topic = slugify(story.key);
+      const subject = normalizeName(story.photoSubject);
+      if (subjects.has(subject) || existing.some(file => file.endsWith(`-${topic}.mdoc`))) continue;
+      const slug = `veldritfeit-${day}-${topic}`;
+      await writeArticle(slug, story, story.sources, reuse);
+      if (written.includes(slug)) subjects.add(subject);
+    }
   }
 }
 if (edition === 'daily' && written.length < remaining) {
