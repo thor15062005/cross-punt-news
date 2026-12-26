@@ -23,9 +23,10 @@ const count = dailyCount(existing, day);
 const target = edition === 'daily' ? await dailyTarget(day) : 0;
 const slot = process.env.DAILY_SLOT;
 const limit = slot === 'morning' ? 1 : slot === 'afternoon' ? target - 1 : target;
-const remaining = limit - count;
+const extra = edition === 'daily' && process.env.EXTRA_ARTICLE === 'true';
+const remaining = extra ? Math.min(1, target + 1 - count) : limit - count;
 if (edition === 'daily') {
-  console.log(`Dagdoel: ${target}. Al gepubliceerd: ${count}. Doel voor deze ronde: ${limit}.`);
+  console.log(`Dagdoel: ${target}. Al gepubliceerd: ${count}. Doel voor deze ronde: ${extra ? target + 1 : limit}.`);
   if (remaining <= 0) {
     console.log('Het publicatiedoel voor deze ronde is bereikt.');
     process.exit(0);

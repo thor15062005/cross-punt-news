@@ -31,6 +31,10 @@ on:
         description: Testdatum voor dagartikels (JJJJ-MM-DD), uitsluitend in een testbuild
         type: string
         required: false
+      extra_article:
+        description: Test en publiceer één extra artikel boven het dagdoel
+        type: boolean
+        default: false
 
 concurrency:
   group: cyclocross-publication
@@ -64,6 +68,7 @@ jobs:
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
           PREVIEW_DAY: ${{ inputs.preview_day }}
+          EXTRA_ARTICLE: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.publish && inputs.extra_article && inputs.preview_day == '' }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
           DAILY_SLOT: >-
             ${{ github.event.schedule == '7 9 * * *' && 'morning'
@@ -100,14 +105,17 @@ jobs:
           name: cyclocross-content
           path: generated-cyclocross
       - name: Controleer bestanden en productiebuild
+        env:
+          EXTRA_ARTICLE: ${{ github.event_name == 'workflow_dispatch' && inputs.edition == 'daily' && inputs.publish && inputs.extra_article && inputs.preview_day == '' }}
         run: |
           node scripts/install-cyclocross.mjs
           npm ci --no-audit
           npm run build
       - name: Controleer alle testartikels en foto's via de productiebuild
-        if: inputs.preview_day != ''
+        if: inputs.preview_day != '' || inputs.extra_article
         env:
           PREVIEW_DAY: ${{ inputs.preview_day }}
+          CHECK_BUILD: 'true'
         run: |
           node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100 &
           server=$!

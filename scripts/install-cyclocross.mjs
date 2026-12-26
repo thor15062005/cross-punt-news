@@ -36,7 +36,8 @@ for (const slug of slugs) {
   if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
     throw new Error('Onbekend artikeltype.');
   }
-  if (daily && dailyCount(current, daily[1]) >= await dailyTarget(daily[1])) continue;
+  const extra = process.env.EXTRA_ARTICLE === 'true' && slugs.length === 1 && daily?.[1] === belgianDay();
+  if (daily && dailyCount(current, daily[1]) >= await dailyTarget(daily[1]) + Number(extra)) continue;
 
   const name = imageNames.find((image) => image === slug + '.jpg' || image === slug + '.png');
   const source = `${root}/articles/${article}`;
