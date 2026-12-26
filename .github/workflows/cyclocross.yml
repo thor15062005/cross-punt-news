@@ -27,6 +27,10 @@ on:
         description: Publiceer de resultaten naar main
         type: boolean
         default: false
+      preview_day:
+        description: Testdatum voor dagartikels (JJJJ-MM-DD), uitsluitend in een testbuild
+        type: string
+        required: false
 
 concurrency:
   group: cyclocross-publication
@@ -49,10 +53,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/setup-python@v5
+        if: inputs.edition == 'daily' || (github.event_name == 'schedule' && github.event.schedule != '17 * * * *')
+        with:
+          python-version: '3.12'
+      - name: Installeer de PDF-lezer voor de officiële klassementen
+        if: inputs.edition == 'daily' || (github.event_name == 'schedule' && github.event.schedule != '17 * * * *')
+        run: python3 -m pip install --disable-pip-version-check pypdf==7.4.2
       - id: prepare
         name: Zoek bronnen, schrijf artikels en controleer foto’s
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PREVIEW_DAY: ${{ inputs.preview_day }}
           EDITION: ${{ inputs.edition || (github.event.schedule == '17 * * * *' && 'races' || 'daily') }}
           DAILY_SLOT: >-
             ${{ github.event.schedule == '7 9 * * *' && 'morning'
@@ -93,8 +104,17 @@ jobs:
           node scripts/install-cyclocross.mjs
           npm ci --no-audit
           npm run build
+      - name: Controleer alle testartikels en foto's via de productiebuild
+        if: inputs.preview_day != ''
+        env:
+          PREVIEW_DAY: ${{ inputs.preview_day }}
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node scripts/check-cyclocross-live.mjs
       - name: Publiceer via GitHub
-        if: github.event_name == 'schedule' || inputs.publish
+        if: github.event_name == 'schedule' || (inputs.publish && inputs.preview_day == '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

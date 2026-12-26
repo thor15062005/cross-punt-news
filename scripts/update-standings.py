@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from datetime import datetime
 from html import unescape
 from io import BytesIO
@@ -65,7 +66,7 @@ def superprestige_winners(events, season, today):
             race['winner'] = name
 
 
-def pdf_standings(url, season):
+def pdf_standings(url, season, include_links=False):
     current = season_page(url, season)
     for category, label in CATEGORIES.items():
         section = current.split(f'Elite {label.title()}:', 1)[1]
@@ -74,7 +75,12 @@ def pdf_standings(url, season):
             raise ValueError('Unexpected standings link')
         pdf = PdfReader(BytesIO(download(link)))
         text = '\n'.join(page.extract_text() for page in pdf.pages)
-        yield category, text
+        if include_links:
+            top = re.findall(r'<p>\d\. ([^<]+?)\s+\([A-Z]{3}\)</p>\s*<p class="rankings-top-3-time">(\d+)</p>',
+                             section.split('<h3>')[0])
+            yield category, (text, link, top)
+        else:
+            yield category, text
 
 
 def rider_name(raw):
@@ -116,7 +122,7 @@ def cyclocross24_superprestige(season, category, race, round_number, total):
             'results': results, 'source': 'Cyclocross24'}
 
 
-def world_cup(text, category, dates):
+def world_cup(text, category, dates, history=False):
     if f'{category.title()} Elite' not in text or 'Individual Standings' not in text:
         raise ValueError('Wrong World Cup category')
     date = datetime.strptime(re.search(r'Report created \w+ (\d+ \w+ \d{4})', text)[1], '%d %b %Y').date().isoformat()
@@ -133,14 +139,17 @@ def world_cup(text, category, dates):
         points = re.sub(r' \(\d+\)', '', scores).split()
         if len(points) != round_number or int(rank) != len(results) + 1:
             raise ValueError('Incomplete World Cup ranking')
-        value = sum(0 if p == '-' else int(re.fullmatch(r'(\d+?)\1{3}', p)[1]) for p in points)
+        scores = [0 if p == '-' else int(re.fullmatch(r'(\d+?)\1{3}', p)[1]) for p in points]
+        value = sum(scores)
         if not value or total != str(value) * 4:
             raise ValueError('World Cup total mismatch')
         results.append({'name': name, 'value': str(value)})
+        if history:
+            results[-1]['scores'] = scores
     return round_number, results
 
 
-def superprestige(text, category, dates):
+def superprestige(text, category, dates, history=False):
     if ('DAMES' if category == 'women' else 'ELITE') not in text:
         raise ValueError('Wrong Superprestige category')
     results = []
@@ -159,6 +168,8 @@ def superprestige(text, category, dates):
         if position and int(position) != len(results) + 1:
             raise ValueError('Missing Superprestige rider')
         results.append({'name': name, 'value': value})
+        if history:
+            results[-1]['scores'] = points
     if not round_number or datetime.strptime(dates[round_number - 1], '%Y-%m-%d').strftime('%d.%m.%Y') not in text:
         raise ValueError('Missing Superprestige date')
     return round_number, results
@@ -209,13 +220,43 @@ def refresh(key, url, dates, season, saved):
     return rankings
 
 
+def news_sources(today):
+    """Read the same verified standings as the calendar job, including points per round."""
+    snapshot = json.loads(TARGET.read_text())
+    events = json.loads(CALENDAR.read_text())['events']
+    tables = []
+    for key, parse in [('uci-world-cup', world_cup), ('superprestige', superprestige)]:
+        prefix, url = COMPETITIONS[key]
+        fixtures = sorted((event for event in events if event['name'].startswith(prefix)),
+                          key=lambda event: event['women']['date'])
+        dates = [event['women']['date'] for event in fixtures]
+        try:
+            for category, (text, pdf, top) in pdf_standings(url, snapshot['season'], include_links=True):
+                number, riders = parse(text, category, dates, history=True)
+                if len(top) != 3 or top != [(r['name'], r['value']) for r in riders[:3]]:
+                    print(f'{key} {category}: klassement en PDF verschillen', file=sys.stderr)
+                    continue
+                if number < snapshot['rankings'][key][category]['round'] or dates[number - 1] > today:
+                    continue
+                places = [event['name'].removeprefix(prefix).split(' - ')[0] for event in fixtures[:number]]
+                tables.append({'series': prefix.strip(), 'category': CATEGORIES[category],
+                               'date': dates[number - 1], 'places': places, 'riders': riders,
+                               'source': url, 'pdf': pdf})
+        except Exception as error:
+            print(f'{key}: {error}', file=sys.stderr)
+    print(json.dumps(tables, ensure_ascii=False))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true', help='Check all sources without writing changes')
     parser.add_argument('--competition', choices=COMPETITIONS)
+    parser.add_argument('--news', action='store_true', help='Read verified points for editorial articles')
     args = parser.parse_args()
     check = args.check
     today = datetime.now(ZoneInfo('Europe/Brussels')).date().isoformat()
+    if args.news:
+        return news_sources(today)
     snapshot = json.loads(TARGET.read_text())
     calendar = json.loads(CALENDAR.read_text())
     events = calendar['events']
