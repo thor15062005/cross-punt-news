@@ -8,8 +8,8 @@ const day = process.env.PREVIEW_DAY || belgianDay();
 const edition = process.env.EDITION;
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
-const noonPublication = process.env.NOON_PUBLICATION === 'true';
-if (noonPublication && day !== '2026-12-26') {
+const noonSlot = process.env.NOON_PUBLICATION === 'true';
+if (noonSlot && day !== '2026-12-26') {
   console.log('De eenmalige middagpublicatie is verlopen.');
   process.exit(0);
 }
@@ -27,6 +27,9 @@ const existing = (await readdir('content/articles')).filter((name) => name.endsW
 const count = dailyCount(existing, day);
 const target = edition === 'daily' ? await dailyTarget(day) : 0;
 const slot = process.env.DAILY_SLOT;
+// Later scheduled editions can still fill the missing fourth article on this date.
+const noonPublication = noonSlot || (day === '2026-12-26' && edition === 'daily' &&
+  process.env.GITHUB_EVENT_NAME === 'schedule' && slot !== 'morning');
 const limit = slot === 'morning' ? 1 : slot === 'afternoon' ? target - 1 : target;
 const extra = noonPublication ? 'noon' : process.env.EXTRA_ARTICLE;
 const ceiling = dailyCeiling(day, target, extra);
