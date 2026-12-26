@@ -62,7 +62,7 @@ async function getPhoto(subject, preferredTitle) {
     return Object.values((await response.json()).query?.pages ?? {});
   };
   const imageParameters = {
-    action: 'query', format: 'json', prop: 'imageinfo', iiprop: 'url|mime|extmetadata',
+    action: 'query', format: 'json', prop: 'imageinfo', iiprop: 'url|mime|extmetadata|size', iiurlwidth: '1280',
   };
   if (typeof preferredTitle === 'string' && !photos.hasTitle(preferredTitle) && /^File:[^\r\n]+\.(jpe?g|png)$/i.test(preferredTitle)) {
     const [page] = await lookup(new URLSearchParams({ ...imageParameters, titles: preferredTitle, redirects: '1' }));
@@ -73,16 +73,19 @@ async function getPhoto(subject, preferredTitle) {
     ...imageParameters, generator: 'search', gsrnamespace: '6',
     gsrsearch: `"${subject}" filetype:bitmap`, gsrlimit: '40',
   });
-  let pages = await lookup(query);
-  if (!pages.length) {
-    pages = await lookup(new URLSearchParams({
-      ...imageParameters, generator: 'categorymembers', gcmtitle: `Category:${subject}`,
-      gcmtype: 'file', gcmlimit: '40',
-    }));
-  }
-  for (const page of pages.sort((left, right) => left.index - right.index)) {
-    const photo = await readPhoto(page, subject, headers);
-    if (photo) return photo;
+  const category = new URLSearchParams({
+    ...imageParameters, generator: 'categorymembers', gcmtitle: `Category:${subject}`,
+    gcmtype: 'file', gcmlimit: '40',
+  });
+  const checked = new Set();
+  for (const params of [query, category]) {
+    const pages = await lookup(params);
+    for (const page of pages.sort((left, right) => left.index - right.index)) {
+      if (checked.has(page.title)) continue;
+      checked.add(page.title);
+      const photo = await readPhoto(page, subject, headers);
+      if (photo) return photo;
+    }
   }
   return null;
 }
@@ -108,7 +111,15 @@ async function readPhoto(page, subject, headers) {
       !/^https?:\/\/creativecommons\.org\/licenses\/(by|by-sa)\/[234]\.0\/?$/.test(licenseUrl ?? '')) return null;
   const url = new URL(info.url);
   if (url.protocol !== 'https:' || url.hostname !== 'upload.wikimedia.org' || !url.pathname.startsWith('/wikipedia/commons/')) return null;
-  const image = await fetch(url, { headers, redirect: 'error', signal: requestTimeout(20_000) });
+  let download = url;
+  if (info.size > 10 * 1024 * 1024) {
+    if (!info.thumburl) return null;
+    const thumb = new URL(info.thumburl);
+    const path = url.pathname.replace('/wikipedia/commons/', '/wikipedia/commons/thumb/');
+    if (thumb.origin !== 'https://thumb.wikimedia.org' || !thumb.pathname.startsWith(path + '/')) return null;
+    download = thumb;
+  }
+  const image = await fetch(download, { headers, redirect: 'error', signal: requestTimeout(20_000) });
   if (!image.ok) return null;
   const bytes = Buffer.from(await image.arrayBuffer());
   const extension = info.mime === 'image/jpeg' && bytes.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex')) ? 'jpg'
