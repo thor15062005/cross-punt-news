@@ -2197,11 +2197,13 @@
       "class": "CDM",
       "women": {
         "date": "2026-12-27",
-        "id": 18704
+        "id": 18704,
+        "winner": "Lucinda Brand"
       },
       "men": {
         "date": "2026-12-27",
-        "id": 18703
+        "id": 18703,
+        "winner": "Wout Van Aert"
       }
     },
     {
