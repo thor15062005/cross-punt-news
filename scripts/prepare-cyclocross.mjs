@@ -73,12 +73,15 @@ async function getPhoto(subject, preferredTitle) {
     ...imageParameters, generator: 'search', gsrnamespace: '6',
     gsrsearch: `"${subject}" filetype:bitmap`, gsrlimit: '40',
   });
-  const category = new URLSearchParams({
-    ...imageParameters, generator: 'categorymembers', gcmtitle: `Category:${subject}`,
+  const category = name => new URLSearchParams({
+    ...imageParameters, generator: 'categorymembers', gcmtitle: `Category:${name}`,
     gcmtype: 'file', gcmlimit: '40',
   });
+  const rider = subject.replace(/\b(Van|De|Der|Den)\b/g, part => part.toLowerCase());
+  const year = Number(day.slice(0, 4));
+  const categories = [rider, ...[0, 1, 2, 3].map(offset => `${rider} in ${year - offset}`)];
   const checked = new Set();
-  for (const params of [query, category]) {
+  for (const params of [query, ...categories.map(category)]) {
     const pages = await lookup(params);
     for (const page of pages.sort((left, right) => left.index - right.index)) {
       if (checked.has(page.title)) continue;

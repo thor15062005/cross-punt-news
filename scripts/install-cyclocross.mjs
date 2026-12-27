@@ -12,7 +12,11 @@ if (!Array.isArray(slugs) || slugs.length > 4 || new Set(slugs).size !== slugs.l
   throw new Error('Ongeldig publicatiemanifest.');
 }
 
-const imageNames = slugs.length ? await readdir(`${root}/images`) : [];
+// GitHub artifacts omit empty directories when all covers are reused.
+const imageNames = await readdir(`${root}/images`).catch(error => {
+  if (error.code === 'ENOENT') return [];
+  throw error;
+});
 const current = new Set(await readdir('content/articles'));
 const installed = [];
 const photos = await publishedPhotos();
