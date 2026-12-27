@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, writeFile, appendFile } from 'node:fs/promise
 import { dailyStories } from './daily-stories.mjs';
 import { publishedPhotos } from './article-photos.mjs';
 import { belgianDay, dailyCeiling, dailyCount, dailyTarget, isRaceDay } from './daily-articles.mjs';
-import { verifiedRaces } from './verified-races.mjs';
+import { verifiedRaces, watchRaces } from './verified-races.mjs';
 
 const day = process.env.PREVIEW_DAY || belgianDay();
 const edition = process.env.EDITION;
@@ -166,7 +166,9 @@ async function writeArticle(slug, article, sources, reuse = false) {
 }
 
 if (edition === 'races') {
-  const races = await verifiedRaces(day, existing);
+  const races = process.env.GITHUB_EVENT_NAME === 'schedule'
+    ? await watchRaces(day, existing)
+    : await verifiedRaces(day, existing);
   for (const race of races.slice(0, 4)) {
     const { name, date, category, winner, pdf, source } = race;
     if (!race.report) {

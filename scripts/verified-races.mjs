@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { pendingRaces } from './calendar-results.mjs';
 
 const organisers = {
@@ -52,10 +53,35 @@ async function download(url) {
   return response;
 }
 
-export async function verifiedRaces(day, existing) {
+async function raceSources(day, existing) {
   const pending = await pendingRaces(day, existing);
   const { season } = JSON.parse(await readFile('content/calendar.json', 'utf8'));
   const starts = JSON.parse(await readFile('content/race-starts.json', 'utf8'));
+  const races = pending.flatMap(race => {
+    const start = starts[race.date]?.[race.category === 'vrouwen' ? 0 : 1];
+    if (!start || start === '00:00' || !Object.keys(organisers).some(name => race.name.startsWith(name + ' '))) return [];
+    return [{ ...race, start }];
+  });
+  return { season, races };
+}
+
+export async function watchRaces(day, existing, wait = delay) {
+  const sources = await raceSources(day, existing);
+  if (!sources.races.length) return [];
+  // Keep the publication lock free while waiting for the first official result.
+  for (let attempt = 0; attempt <= 12; attempt++) {
+    const results = await checkResults(sources);
+    if (results.length || attempt === 12) return results;
+    console.log('Nog geen officiële uitslag na de finish. Nieuwe controle over drie minuten.');
+    await wait(180_000);
+  }
+}
+
+export async function verifiedRaces(day, existing) {
+  return checkResults(await raceSources(day, existing));
+}
+
+async function checkResults({ season, races: pending }) {
   const verified = [];
   for (const [organiser, origin] of Object.entries(organisers)) {
     const races = pending.filter(race => race.name.startsWith(organiser + ' '));
@@ -67,7 +93,7 @@ export async function verifiedRaces(day, existing) {
       if (!page) continue;
       for (const race of races) {
         const result = resultFromPage(page, race, organiser, origin);
-        const start = starts[race.date]?.[race.category === 'vrouwen' ? 0 : 1];
+        const { start } = race;
         if (!result || !afterFinish(race.date, start, result.first.time, result.timestamp)) continue;
         const response = await download(result.pdf);
         const modified = Date.parse(response.headers.get('last-modified'));
