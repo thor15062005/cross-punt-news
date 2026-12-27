@@ -175,7 +175,7 @@ if (edition === 'races') {
       const article = { ...race, photoSubject: winner };
       const sources = [
         { title: 'Officiële uitslag', url: pdf },
-        { title: 'Uitslagen van de organisator', url: source },
+        ...(source === pdf ? [] : [{ title: 'Wedstrijdinformatie', url: source }]),
       ];
       await writeArticle(race.slug, article, sources);
       if (!written.includes(race.slug)) await writeArticle(race.slug, article, sources, true);

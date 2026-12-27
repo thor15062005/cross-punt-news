@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pendingRaces } from './calendar-results.mjs';
 
@@ -6,6 +8,8 @@ const organisers = {
   Superprestige: 'https://www.superprestigecyclocross.be',
   'UCI Wereldbeker': 'https://www.ucicyclocrossworldcup.com',
 };
+const run = promisify(execFile);
+const additional = /^(X2O Trofee|Belgisch Kampioenschap|UCI Wereldkampioenschap) /;
 const clock = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
@@ -59,7 +63,8 @@ async function raceSources(day, existing) {
   const starts = JSON.parse(await readFile('content/race-starts.json', 'utf8'));
   const races = pending.flatMap(race => {
     const start = starts[race.date]?.[race.category === 'vrouwen' ? 0 : 1];
-    if (!start || start === '00:00' || !Object.keys(organisers).some(name => race.name.startsWith(name + ' '))) return [];
+    if (!start || start === '00:00') return [];
+    if (!additional.test(race.name) && !Object.keys(organisers).some(name => race.name.startsWith(name + ' '))) return [];
     return [{ ...race, start }];
   });
   return { season, races };
@@ -83,6 +88,33 @@ export async function verifiedRaces(day, existing) {
 
 async function checkResults({ season, races: pending }) {
   const verified = [];
+  for (const race of pending.filter(item => additional.test(item.name))) {
+    try {
+      const { stdout } = await run('python3', ['scripts/official-results.py', JSON.stringify(race)], { timeout: 90_000 });
+      const result = JSON.parse(stdout);
+      if (!result) continue;
+      const [first, second, third] = result.podium;
+      const [date, time] = clock.format(result.timestamp).split(' ');
+      if (result.timestamp > Date.now() || date < race.date ||
+          (date === race.date && seconds(time) <= seconds(race.start + ':00') + seconds(first.time))) continue;
+      if (race.winner && race.winner.toLowerCase() !== first.name.toLowerCase()) continue;
+      const gap = rider => seconds(rider.time) - seconds(first.time);
+      const difference = rider => gap(rider) === 0 ? 'in dezelfde tijd' : `op ${gap(rider)} seconden`;
+      const championship = race.name.startsWith('Belgisch') ? 'het BK' : 'het WK';
+      const competition = race.name.startsWith('X2O') ? 'de X²O Trofee' : championship;
+      verified.push({ ...race, winner: first.name, pdf: result.pdf, source: result.source,
+        title: `${first.name} wint ${competition} in ${race.place} bij de ${race.category}`,
+        summary: `${first.name} wint in ${race.place} voor ${second.name} en ${third.name}.`,
+        paragraphs: [
+          `${first.name} won de elitewedstrijd bij de ${race.category} in ${race.place}. De winnende tijd bedroeg ${first.time.replace(/^0:/, '')}.`,
+          `${second.name} eindigde als tweede ${difference(second)}. ${third.name} werd derde ${difference(third)}.`,
+        ],
+      });
+      console.log(`Bevestigd na de finish: ${race.name} ${race.category}, ${new Date(result.timestamp).toISOString()}`);
+    } catch (error) {
+      console.log(`Geen bevestigde uitslag van ${race.name} ${race.category}: ${error.message}`);
+    }
+  }
   for (const [organiser, origin] of Object.entries(organisers)) {
     const races = pending.filter(race => race.name.startsWith(organiser + ' '));
     if (!races.length) continue;

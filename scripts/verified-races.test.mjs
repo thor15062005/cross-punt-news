@@ -34,6 +34,7 @@ test('Namen: wacht op de officiële uitslag en publiceer de vrouwen zonder op de
     return new Response('%PDF-test', { headers: { 'last-modified': new Date(timestamp).toUTCString() } });
   });
   const results = await watchRaces('2026-12-27', [
+    '2026-12-23-loenhout-elite-vrouwen.mdoc', '2026-12-23-loenhout-elite-mannen.mdoc',
     '2026-12-25-heusden-zolder-elite-vrouwen.mdoc', '2026-12-25-heusden-zolder-elite-mannen.mdoc',
     '2026-12-26-gavere-elite-vrouwen.mdoc', '2026-12-26-gavere-elite-mannen.mdoc',
   ], async ms => waits.push(ms));

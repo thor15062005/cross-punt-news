@@ -66,11 +66,9 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/setup-python@v5
-        if: env.EDITION == 'daily'
         with:
           python-version: '3.12'
-      - name: Installeer de PDF-lezer voor de officiële klassementen
-        if: env.EDITION == 'daily'
+      - name: Installeer de PDF-lezer voor officiële uitslagen en klassementen
         run: python3 -m pip install --disable-pip-version-check pypdf==7.4.2
       - id: prepare
         name: Zoek bronnen, schrijf artikels en controleer foto’s
@@ -115,6 +113,12 @@ jobs:
         with:
           name: cyclocross-content
           path: generated-cyclocross
+      - uses: actions/setup-python@v5
+        if: env.EDITION == 'races'
+        with:
+          python-version: '3.12'
+      - if: env.EDITION == 'races'
+        run: python3 -m pip install --disable-pip-version-check pypdf==7.4.2
       - name: Controleer bestanden en productiebuild
         env:
           EXTRA_ARTICLE: ${{ needs.prepare.outputs.extra }}

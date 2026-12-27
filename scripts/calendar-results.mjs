@@ -9,12 +9,12 @@ export async function pendingRaces(day, existing) {
     const race = event[category];
     if (!race || race.cancelled || race.date < earliest || race.date > day || race.date < '2026-12-23') return [];
     const label = category === 'women' ? 'vrouwen' : 'mannen';
-    const place = event.name.split(' - ')[0].replace(/^(Superprestige|UCI Wereldbeker|X2O Trofee) /, '');
+    const place = event.name.split(' - ')[0].replace(/^(Superprestige|UCI Wereldbeker|X2O Trofee|Belgisch Kampioenschap|UCI Wereldkampioenschap) /, '');
     const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const reportSlug = `${race.date}-${slug}-elite-${label}`;
     const report = existing.includes(reportSlug + '.mdoc');
     if (report && race.winner) return [];
-    return [{ name: event.name, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
+    return [{ name: event.name, place, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
   }));
 }
 
