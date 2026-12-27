@@ -72,7 +72,10 @@ export async function verifiedRaces(day, existing) {
         const response = await download(result.pdf);
         const modified = Date.parse(response.headers.get('last-modified'));
         const bytes = Buffer.from(await response.arrayBuffer());
-        if (!bytes.subarray(0, 5).equals(Buffer.from('%PDF-')) || modified !== result.timestamp) continue;
+        // The organiser can timestamp the link one second before the file is saved.
+        if (!bytes.subarray(0, 5).equals(Buffer.from('%PDF-')) ||
+            Math.abs(modified - result.timestamp) > 1000 ||
+            !afterFinish(race.date, start, result.first.time, modified)) continue;
         const { first, second, third, gaps, place } = result;
         if (race.winner && race.winner.toLowerCase() !== first.name.toLowerCase()) continue;
         verified.push({ ...race, winner: first.name, pdf: result.pdf, source,
