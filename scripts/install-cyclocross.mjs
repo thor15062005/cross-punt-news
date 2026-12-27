@@ -35,7 +35,7 @@ for (const slug of slugs) {
     throw new Error('Ongeldige artikelslug.');
   }
   const article = slug + '.mdoc';
-  if (current.has(article)) continue;
+  if (current.has(article) && slug.startsWith('veldritfeit-')) continue;
   const daily = slug.match(/^veldritfeit-(\d{4}-\d{2}-\d{2})-/);
   if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
     throw new Error('Onbekend artikeltype.');
@@ -67,7 +67,14 @@ for (const slug of slugs) {
     throw new Error('Rubriek, omslag of fotovermelding ontbreekt.');
   }
   const credit = text.match(/commons\.wikimedia\.org\/wiki\/(File(?::|%3A)[^\s)#?]+)/i);
-  if (uploaded) {
+  if (current.has(article)) {
+    const original = await readFile(`content/articles/${article}`, 'utf8');
+    const added = text.match(/ · \[Wedstrijdverslag van de organisator\]\(https:\/\/[^\s)]+\)\n$/);
+    if (!added || uploaded || original.includes('[Wedstrijdverslag van de organisator](')) continue;
+    const originalBody = original.split('\n\n').slice(2).join('\n\n');
+    const originalHeader = original.slice(0, -originalBody.length);
+    if (!text.startsWith(originalHeader) || !text.endsWith(originalBody.trimEnd() + added[0])) continue;
+  } else if (uploaded) {
     if (uploaded !== name || !credit || !photos.reserve(decodeURIComponent(credit[1]), await readFile(`${root}/images/${name}`))) {
       throw new Error(`Foto voor ${slug} is al gebruikt of heeft geen geldig bronbestand.`);
     }

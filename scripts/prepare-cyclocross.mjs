@@ -3,6 +3,7 @@ import { dailyStories } from './daily-stories.mjs';
 import { publishedPhotos } from './article-photos.mjs';
 import { belgianDay, dailyCeiling, dailyCount, dailyTarget, isRaceDay } from './daily-articles.mjs';
 import { verifiedRaces, watchRaces } from './verified-races.mjs';
+import { raceStory } from './race-story.mjs';
 
 const day = process.env.PREVIEW_DAY || belgianDay();
 const edition = process.env.EDITION;
@@ -152,7 +153,7 @@ async function writeArticle(slug, article, sources, reuse = false) {
   const content = [
     '---', `title: ${JSON.stringify(safeText(article.title))}`, `summary: ${JSON.stringify(safeText(article.summary))}`,
     'author: Redactie Cross Punt', `category: ${edition === 'daily' ? 'Nieuws' : 'Wedstrijdverslagen'}`,
-    `publishedAt: ${day}`, 'readTime: 1', `hero: ${site}/images/${filename}`, '---', '',
+    `publishedAt: ${article.date ?? day}`, 'readTime: 1', `hero: ${site}/images/${filename}`, '---', '',
     credit, '', article.paragraphs.map(safeText).join('\n\n'), '',
     sources.map(({ title, url }) => `[${safeText(title)}](${url})`).join(' · '), '',
   ].join('\n');
@@ -171,16 +172,47 @@ if (edition === 'races') {
     : await verifiedRaces(day, existing);
   for (const race of races.slice(0, 4)) {
     const { name, date, category, winner, pdf, source } = race;
-    if (!race.report) {
+    const story = await raceStory(race).catch(error => {
+      console.log(`Wedstrijdverloop voor ${race.slug} niet beschikbaar: ${error.message}`);
+      return null;
+    });
+    if (race.report && story) {
+      const original = await readFile(`content/articles/${race.slug}.mdoc`, 'utf8');
+      const body = race.paragraphs.map(safeText).join('\n\n');
+      if (original.includes(body) && original.includes(`[Officiële uitslag](${pdf})`) &&
+          !original.includes('[Wedstrijdverslag van de organisator](')) {
+        const updated = original.replace(body, story.details.map(safeText).join('\n\n') + '\n\n' + body)
+          .trimEnd() + ` · [Wedstrijdverslag van de organisator](${story.url})\n`;
+        await mkdir(`${root}/articles`, { recursive: true });
+        await writeFile(`${root}/articles/${race.slug}.mdoc`, updated);
+        written.push(race.slug);
+      }
+    } else if (!race.report) {
       const article = { ...race, photoSubject: winner };
       const sources = [
         { title: 'Officiële uitslag', url: pdf },
         ...(source === pdf ? [] : [{ title: 'Wedstrijdinformatie', url: source }]),
       ];
+      if (story) {
+        const place = race.place === 'Namur' ? 'Namen' : race.place;
+        const [first, second, third] = race.podium;
+        const gap = seconds => seconds === 0 ? 'in dezelfde tijd'
+          : seconds === 1 ? 'op één seconde'
+          : seconds < 60 ? `op ${seconds} seconden`
+          : `op ${Math.floor(seconds / 60)} min ${seconds % 60} sec`;
+        const time = first.time.replace(/^00:/, '');
+        article.paragraphs = [...story.details,
+          `${first.name.replace(' Van ', ' van ')} bereikte de finish in ${place} na ${time}. ${second.name} werd tweede ${gap(race.gaps[0])}. ${third.name} eindigde als derde ${gap(race.gaps[1])}.`];
+        article.title = article.title.replace(' in Namur ', ' in Namen ').replace(' Van ', ' van ');
+        article.summary = story.details.at(-1);
+        sources.push({ title: 'Wedstrijdverslag van de organisator', url: story.url });
+      }
       await writeArticle(race.slug, article, sources);
       if (!written.includes(race.slug)) await writeArticle(race.slug, article, sources, true);
     }
-    results.push({ name, date, category, winner, pdf, slug: race.slug });
+    if (!race.report || !race.winner || written.includes(race.slug)) {
+      results.push({ name, date, category, winner, pdf, slug: race.slug });
+    }
   }
 }
 
@@ -192,7 +224,7 @@ if (edition === 'daily') {
     const name = text.match(/\*Archieffoto van (.+?)(?: in |\.)/)?.[1];
     if (name) subjects.add(normalizeName(name));
   }
-  const stories = await dailyStories();
+  const stories = await dailyStories(day);
   for (const reuse of [false, true]) {
     for (const story of stories) {
       if (searchDeadline.aborted || written.length >= remaining) break;

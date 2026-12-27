@@ -76,7 +76,7 @@ export async function watchRaces(day, existing, wait = delay) {
   // Keep the publication lock free while waiting for the first official result.
   for (let attempt = 0; attempt <= 12; attempt++) {
     const results = await checkResults(sources);
-    if (results.length || attempt === 12) return results;
+    if (results.length || attempt === 12 || sources.races.every(race => race.report && race.winner)) return results;
     console.log('Nog geen officiële uitslag na de finish. Nieuwe controle over drie minuten.');
     await wait(180_000);
   }
@@ -103,6 +103,7 @@ async function checkResults({ season, races: pending }) {
       const championship = race.name.startsWith('Belgisch') ? 'het BK' : 'het WK';
       const competition = race.name.startsWith('X2O') ? 'de X²O Trofee' : championship;
       verified.push({ ...race, winner: first.name, pdf: result.pdf, source: result.source,
+        podium: result.podium, gaps: [gap(second), gap(third)],
         title: `${first.name} wint ${competition} in ${race.place} bij de ${race.category}`,
         summary: `${first.name} wint in ${race.place} voor ${second.name} en ${third.name}.`,
         paragraphs: [
@@ -137,6 +138,7 @@ async function checkResults({ season, races: pending }) {
         const { first, second, third, gaps, place } = result;
         if (race.winner && race.winner.toLowerCase() !== first.name.toLowerCase()) continue;
         verified.push({ ...race, winner: first.name, pdf: result.pdf, source,
+          podium: [first, second, third], gaps: gaps.map(seconds),
           title: `${first.name} wint in ${place} bij de ${race.category}`,
           summary: `${first.name} wint de veldrit in ${place} voor ${second.name} en ${third.name}.`,
           paragraphs: [

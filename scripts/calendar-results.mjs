@@ -5,7 +5,7 @@ const path = 'content/calendar.json';
 export async function pendingRaces(day, existing) {
   const { events } = JSON.parse(await readFile(path, 'utf8'));
   const earliest = new Date(Date.parse(day) - 7 * 86400000).toISOString().slice(0, 10);
-  return events.flatMap(event => ['women', 'men'].flatMap(category => {
+  const pending = events.flatMap(event => ['women', 'men'].flatMap(category => {
     const race = event[category];
     if (!race || race.cancelled || race.date < earliest || race.date > day || race.date < '2026-12-23') return [];
     const label = category === 'women' ? 'vrouwen' : 'mannen';
@@ -13,9 +13,18 @@ export async function pendingRaces(day, existing) {
     const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const reportSlug = `${race.date}-${slug}-elite-${label}`;
     const report = existing.includes(reportSlug + '.mdoc');
-    if (report && race.winner) return [];
     return [{ name: event.name, place, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
   }));
+  const races = [];
+  for (const race of pending) {
+    if (race.report && race.winner) {
+      const text = await readFile(`content/articles/${race.slug}.mdoc`, 'utf8');
+      if (!text.includes('[Officiële uitslag](') || text.includes('[Wedstrijdverslag van de organisator](') ||
+          !text.includes('De winnende tijd bedroeg ')) continue;
+    }
+    races.push(race);
+  }
+  return races;
 }
 
 export async function installResults(results) {

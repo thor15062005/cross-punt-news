@@ -238,9 +238,11 @@ def news_sources(today):
                     continue
                 if number < snapshot['rankings'][key][category]['round'] or dates[number - 1] > today:
                     continue
-                places = [event['name'].removeprefix(prefix).split(' - ')[0] for event in fixtures[:number]]
+                places = [event['name'].removeprefix(prefix).split(' - ')[0] for event in fixtures]
+                following = {'place': places[number], 'date': dates[number]} if number < len(places) else None
                 tables.append({'series': prefix.strip(), 'category': CATEGORIES[category],
-                               'date': dates[number - 1], 'places': places, 'riders': riders,
+                               'date': dates[number - 1], 'places': places[:number], 'riders': riders,
+                               'next': following, 'total': len(places),
                                'source': url, 'pdf': pdf})
         except Exception as error:
             print(f'{key}: {error}', file=sys.stderr)
