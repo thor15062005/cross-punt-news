@@ -343,6 +343,8 @@ img { display: block; max-width: 100%; }
 .quiz-sidebar section + nav { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .quiz-sidebar a { padding-block: 4px; }
 .quiz-sidebar a[aria-current] { font-weight: bold; }
+.quiz-sidebar summary { cursor: pointer; font-weight: bold; }
+.quiz-sidebar details a { display: block; margin-top: 10px; }
 @media (max-width: 800px) {
   .quiz-layout { grid-template-columns: 1fr; }
   .quiz-link { padding: 16px; }

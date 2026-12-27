@@ -1,4 +1,5 @@
 import calendar from '../../content/calendar.json' with { type: 'json' };
+import worldCups from '../../content/quiz-world-cups.json' with { type: 'json' };
 
 type Race = { date: string; cancelled?: boolean; winner?: string };
 type Event = { name: string; women: Race; men: Race };
@@ -88,7 +89,32 @@ const scheduled = series.flatMap((name, index) => {
   });
 }).sort((a, b) => a.date.localeCompare(b.date));
 
-export type QuizDay = typeof scheduled[number];
+type RaceQuiz = typeof scheduled[number];
+type SeasonQuiz = {
+  date: string;
+  title: string;
+  place: string;
+  edition: number;
+  split: false;
+  women: false;
+};
+export type QuizDay = RaceQuiz | SeasonQuiz;
+
+const raceDates = new Set(calendar.events.flatMap(event =>
+  [event.women, event.men].filter(race => !race.cancelled).map(race => race.date)
+));
+const quizzes: QuizDay[] = [...scheduled];
+let edition = 0;
+const seasonEnd = Date.parse(`${calendar.season.slice(-4)}-07-31`);
+for (let time = Date.parse('2026-12-28'); time <= seasonEnd; time += 86400000) {
+  const date = new Date(time).toISOString().slice(0, 10);
+  if (raceDates.has(date)) continue;
+  quizzes.push({
+    date, edition: edition++, split: false, women: false,
+    title: 'Vijf seizoenen veldrijden', place: 'Seizoensquiz',
+  });
+}
+quizzes.sort((a, b) => a.date.localeCompare(b.date));
 
 export function quizSchedule(now: Date) {
   const parts = new Intl.DateTimeFormat('sv-SE', {
@@ -97,12 +123,12 @@ export function quizSchedule(now: Date) {
   }).formatToParts(now);
   const fields = Object.fromEntries(parts.map(part => [part.type, part.value]));
   const today = `${fields.year}-${fields.month}-${fields.day}`;
-  const released = scheduled.filter(day => day.date < today || (day.date === today && Number(fields.hour) >= 8));
-  const next = scheduled[released.length];
+  const released = quizzes.filter(day => day.date < today || (day.date === today && Number(fields.hour) >= 8));
+  const next = quizzes[released.length];
   return { released: released.reverse(), next };
 }
 
-function championships(day: QuizDay): Question[] {
+function championships(day: RaceQuiz): Question[] {
   const belgian = day.index === 3;
   const category = day.women ? 'Elitevrouwen' : 'Elitemannen';
   const other = day.women ? 'Elitemannen' : 'Elitevrouwen';
@@ -137,7 +163,83 @@ function championships(day: QuizDay): Question[] {
   return result;
 }
 
+const championshipsBySeason: Record<string, Question[]> = {
+  '2022-2023': [
+    question('Wie pakte zilver bij de elitevrouwen op het WK van 2022–2023 in Hoogerheide?', 'Puck Pieterse',
+      ['Lucinda Brand', 'Fem van Empel'], 'Pieterse eindigde tussen wereldkampioene Van Empel en Brand.'),
+    question('Wie versloeg Mathieu van der Poel in de sprint om de wereldtitel in 2022–2023?', 'Wout van Aert',
+      ['Eli Iserbyt', 'Laurens Sweeck'], 'Van der Poel klopte Van Aert in Hoogerheide en pakte zijn vijfde wereldtitel.'),
+  ],
+  '2023-2024': [
+    question('Wie won bij de junioren meisjes op het WK in Tábor in 2023–2024?', 'Célia Gery',
+      ['Zoe Bäckstedt', 'Isabella Holmgren'], 'De Française Célia Gery veroverde de regenboogtrui bij de junioren.'),
+    question('Welke Nederlander won in 2023–2024 de wereldtitel bij de beloften in Tábor?', 'Tibor Del Grosso',
+      ['Pim Ronhaar', 'Joris Nieuwenhuis'], 'Del Grosso won in Tábor zijn eerste wereldtitel bij de beloften.'),
+  ],
+  '2024-2025': [
+    question('Hoeveel wereldtitels op rij had Fem van Empel na het WK van 2024–2025 in Liévin?', 'Drie',
+      ['Twee', 'Vier'], 'Van Empel won achtereenvolgens in Hoogerheide, Tábor en Liévin.'),
+    question('Welk Belgisch record evenaarde Mathieu van der Poel op het WK van 2024–2025?', 'Zeven wereldtitels',
+      ['Vijf wereldtitels', 'Acht wereldtitels'], 'In Liévin kwam Van der Poel op gelijke hoogte met Eric De Vlaeminck.'),
+  ],
+  '2025-2026': [
+    question('Wie volgde Fem van Empel in 2025–2026 op als wereldkampioene bij de elite?', 'Lucinda Brand',
+      ['Puck Pieterse', 'Ceylin del Carmen Alvarado'], 'Brand won in Hulst haar tweede wereldtitel bij de elite, na haar zege in Oostende in 2021.'),
+    question('In welke ronde reed Mathieu van der Poel weg op het WK van 2025–2026 in Hulst?', 'De tweede ronde',
+      ['De eerste ronde', 'De laatste ronde'], 'Van der Poel liet Tibor Del Grosso en Thibau Nys vroeg in de tweede ronde achter en won zijn achtste wereldtitel.'),
+  ],
+};
+
+function seasonQuestions(day: SeasonQuiz): Question[] {
+  const rounds = calendar.events
+    .filter(event => event.name.startsWith('UCI Wereldbeker ') && event.women.date < day.date &&
+      event.men.date < day.date && event.women.winner && event.men.winner &&
+      !event.women.cancelled && !event.men.cancelled)
+    .map(event => [
+      event.name.slice('UCI Wereldbeker '.length).replace('Namur', 'Namen').replace('Tabor', 'Tábor'),
+      event.women.winner!, event.men.winner!.replace('Wout Van Aert', 'Wout van Aert'),
+    ]);
+  const seasons = [...Object.entries(worldCups), [calendar.season, rounds] as const].slice(-5);
+  const questions: Question[] = [];
+  for (const [index, [season, results]] of seasons.entries()) {
+    const label = season.replace('-', '–');
+    const offset = day.edition + index * 3;
+    for (const category of [1, 2]) {
+      const special = championshipsBySeason[season]?.[category - 1];
+      if (special && (offset + category) % 5 === 0) {
+        questions.push(special);
+        continue;
+      }
+      const position = (offset + (category - 1) * Math.floor(results.length / 2)) % results.length;
+      const row = results[position];
+      const [place] = row;
+      const winner = row[category];
+      const group = category === 1 ? 'vrouwen' : 'mannen';
+      const alternatives = [...new Set(results.map(result => result[category]))].filter(name => name !== winner);
+      const other = alternatives[(offset + category) % alternatives.length];
+      const second = alternatives[(offset + category + 1) % alternatives.length];
+      if (place === 'Eindklassement') {
+        questions.push(question(`Wie won de Wereldbeker bij de ${group} in ${label}?`, winner,
+          [other, second], `${winner} eindigde bovenaan het klassement van de Wereldbeker ${label}.`));
+        continue;
+      }
+      const explanation = `${winner} won in ${place} bij de ${group}. Bij de ${category === 1 ? 'mannen' : 'vrouwen'} won ${row[3 - category]}.`;
+      const places = results.filter(result => result[0] !== 'Eindklassement' && result[category] !== winner);
+      if ((day.edition + index + category) % 3 === 0 && places.length >= 2) {
+        const start = offset % places.length;
+        questions.push(question(`Waar won ${winner} in de Wereldbeker ${label}?`, place,
+          [places[start][0], places[(start + 1) % places.length][0]], explanation));
+      } else {
+        questions.push(question(`Wie won de wereldbekercross in ${place} bij de ${group} in ${label}?`, winner,
+          [other, second], explanation));
+      }
+    }
+  }
+  return questions;
+}
+
 export function questionsFor(day: QuizDay) {
+  if ('edition' in day) return seasonQuestions(day);
   const { events, index, round, place } = day;
   if (day.split) return championships(day);
   const competition = competitions[index];

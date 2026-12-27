@@ -6,7 +6,7 @@ import { formatDate, questionsFor, quizSchedule } from '@/lib/quiz';
 
 export const metadata = {
   title: 'Veldritquiz | Cross Punt',
-  description: 'Vijf vragen over de cross van vandaag, van de Wereldbeker tot het Belgisch en het wereldkampioenschap.',
+  description: 'Speel de wedstrijdquiz met vijf vragen of test je kennis van de vijf recentste veldritseizoenen met tien vragen.',
 };
 
 export default async function QuizPage({ searchParams }: { searchParams: Promise<{ datum?: string }> }) {
@@ -14,6 +14,11 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
   const { datum } = await searchParams;
   const { released, next } = quizSchedule(new Date());
   const day = datum ? released.find(item => item.date === datum) : released[0];
+  const links = released.map(item => (
+    <Link key={item.date} href={`/quiz?datum=${item.date}`} aria-current={day === item ? 'page' : undefined}>
+      {formatDate(item.date)} · {item.place}{item.split && (item.women ? ' (vrouwen)' : ' (mannen)')}
+    </Link>
+  ));
   const questions = day && questionsFor(day).map((question, index) => {
     const shift = (Number(day.date.slice(-2)) + index * 2) % question.choices.length;
     return { ...question, choices: [...question.choices.slice(shift), ...question.choices.slice(0, shift)] };
@@ -40,17 +45,19 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
               <section>
                 <h2>Volgende quiz</h2>
                 <p>{next.title}{next.split && (next.women ? ' · Elitevrouwen' : ' · Elitemannen')}</p>
-                <p>{formatDate(next.date)} om 8 uur Belgische tijd</p>
+                <p>{formatDate(next.date)} om 8 uur Belgische tijd · {'edition' in next ? 10 : 5} vragen</p>
               </section>
             )}
             {released.length > 0 && (
               <nav aria-label="Alle quizzen">
-                <h2>Alle quizzen</h2>
-                {released.map(item => (
-                  <Link key={item.date} href={`/quiz?datum=${item.date}`} aria-current={day === item ? 'page' : undefined}>
-                    {formatDate(item.date)} · {item.place}{item.split && (item.women ? ' (vrouwen)' : ' (mannen)')}
-                  </Link>
-                ))}
+                <h2>Recente quizzen</h2>
+                {links.slice(0, 7)}
+                {links.length > 7 && (
+                  <details open={day && released.indexOf(day) >= 7}>
+                    <summary>Oudere quizzen</summary>
+                    {links.slice(7)}
+                  </details>
+                )}
               </nav>
             )}
           </aside>
