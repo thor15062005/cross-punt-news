@@ -9,7 +9,7 @@ const points = {
   superprestige: Array.from({ length: 15 }, (_, i) => 15 - i),
 };
 
-function PointsGuide({ competition }: { competition: typeof standings[number] }) {
+export function PointsGuide({ competition }: { competition: typeof standings[number] }) {
   if (competition.timed) return null;
   const scale = points[competition.id];
   const rounds = competition.women.total;

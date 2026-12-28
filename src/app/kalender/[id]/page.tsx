@@ -6,6 +6,7 @@ import QuizGame from '@/components/quiz-game';
 import RaceRefresh from '@/components/race-refresh';
 import { RacePredictions } from '@/components/rider-tools';
 import SiteFrame from '@/components/site-frame';
+import { PointsGuide } from '@/components/standings';
 import { getArticles, getRaceReports } from '@/lib/content';
 import { previewSchedule } from '@/lib/previews';
 import { formatDate, playableQuestions, quizSchedule } from '@/lib/quiz';
@@ -30,7 +31,12 @@ function RoundStandings({ event }: { event: Race }) {
   if (!series) return null;
   const hasRound = groups.some(key => rounds[event[key].id]);
   if (!hasRound && groups.every(key => series[key].date >= event[key].date)) {
-    return <Link href={`/klassementen#${series.id}`} className="primary-action">Bekijk de huidige stand in de {series.title} →</Link>;
+    return (
+      <>
+        <Link href={`/klassementen#${series.id}`} className="primary-action">Bekijk de huidige stand in de {series.title} →</Link>
+        <PointsGuide competition={series} />
+      </>
+    );
   }
   return (
     <section className="reports">
@@ -38,6 +44,7 @@ function RoundStandings({ event }: { event: Race }) {
         <h2>{hasRound ? 'Stand na deze manche' : series.title}</h2>
         <Link href={`/klassementen#${series.id}`}>Volledig klassement →</Link>
       </div>
+      <PointsGuide competition={series} />
       <div className="rankings">
         {groups.map(key => {
           const entry = event[key];
