@@ -357,7 +357,16 @@ def main():
                     if saved[category]['round'] < expected:
                         saved[category] = ranking
                 except Exception as error:
-                    errors.append(f'X2O {category}: {error}')
+                    current = saved[category]
+                    race = fixtures[expected - 1][category]
+                    archived = archive.get(str(race['id']), {})
+                    leaders = [{k: row[k] for k in ('name', 'value')} for row in archived.get('leaders', [])]
+                    if (current['round'] == archived.get('round') == expected
+                            and current['date'] == race['date'] and race.get('winner')
+                            and len(leaders) == 5 and leaders == current['results'][:5]):
+                        print(f'::warning::X2O {category}: {error}. Bevestigde stand van manche {expected} behouden.')
+                    else:
+                        errors.append(f'X2O {category}: {error}')
         if key == 'superprestige' and expected:
             event = next(e for e in events if e['name'].startswith(prefix) and e['women']['date'] == dates[expected - 1])
             for category in CATEGORIES:
