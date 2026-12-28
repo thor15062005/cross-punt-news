@@ -5,6 +5,8 @@ import type { Metadata } from 'next';
 import Markdoc from '@markdoc/markdoc';
 import React from 'react';
 import { getArticles, getArticleBySlug } from '@/lib/content';
+import { calendarRaces } from '@/lib/riders';
+import { reportSlug } from '@/lib/race-pages';
 
 export const dynamicParams = false;
 
@@ -44,6 +46,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   }
 
   const { node } = await article.content();
+  const event = article.category === 'Wedstrijdverslagen' && calendarRaces.find(race =>
+    reportSlug(race, 'women') === slug || reportSlug(race, 'men') === slug
+  );
 
   return (
     <SiteFrame>
@@ -64,6 +69,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {article.hero && <div className="article-hero"><ArticleImage article={article} priority /></div>}
 
           {Markdoc.renderers.react(Markdoc.transform(node), React)}
+          {event && <Link className="primary-action" href={`/kalender/${event.women.id}`}>Bekijk de wedstrijdpagina →</Link>}
         </article>
       </main>
 

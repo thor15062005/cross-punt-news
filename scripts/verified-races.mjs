@@ -61,8 +61,9 @@ async function raceSources(day, existing) {
   const pending = await pendingRaces(day, existing);
   const { season } = JSON.parse(await readFile('content/calendar.json', 'utf8'));
   const starts = JSON.parse(await readFile('content/race-starts.json', 'utf8'));
+  const times = JSON.parse(await readFile('content/race-times.json', 'utf8'));
   const races = pending.flatMap(race => {
-    const start = starts[race.date]?.[race.category === 'vrouwen' ? 0 : 1];
+    const start = times[race.id] ?? starts[race.date]?.[race.category === 'vrouwen' ? 0 : 1];
     if (!start || start === '00:00') return [];
     if (!additional.test(race.name) && !Object.keys(organisers).some(name => race.name.startsWith(name + ' '))) return [];
     return [{ ...race, start }];

@@ -237,6 +237,40 @@ img { display: block; max-width: 100%; }
 .race-table thead th:nth-child(n+3) { width: 24%; }
 .race-table tbody tr { border-bottom: 1px solid var(--line); }
 .race-table td a { font-weight: bold; }
+.race-name { font-weight: bold; text-underline-offset: 3px; }
+.race-name span { margin-left: 4px; color: #536782; }
+.race-header {
+  color: white;
+  background: var(--ink);
+  border-left: 6px solid var(--yellow);
+  padding: clamp(20px, 4vw, 40px);
+}
+.race-header a { color: var(--yellow); font-weight: bold; }
+.race-header h1 { margin: 14px 0 10px; font-size: clamp(36px, 5vw, 64px); overflow-wrap: anywhere; }
+.race-header p { color: #dce1e6; line-height: 1.5; }
+.race-entries, .race-stories, .race-quiz, .race-release { margin-top: 24px; }
+.race-entries .prediction-card { min-width: 0; border-top-color: var(--yellow); }
+.race-entries .prediction-status strong { font-weight: bold; }
+.race-entries .standings-round { margin-top: 8px; }
+.race-entries + .calendar-info { margin-top: 10px; font-size: 14px; }
+.race-entry-links { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; font-size: 15px; }
+.race-entry-links summary, .race-quiz summary { cursor: pointer; font-weight: bold; }
+.race-entry-links ul { max-height: 260px; overflow-y: auto; padding-left: 20px; line-height: 1.8; }
+.race-entry-links a { display: inline-block; margin-top: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.race-stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.race-stories .article-card { min-width: 0; }
+.race-stories .preview-card p { margin-top: 12px; }
+.race-quiz summary { padding: 18px 22px; background: var(--yellow); font-size: 18px; }
+.race-quiz .quiz-game { border-top: 0; }
+.race-release { color: var(--muted); line-height: 1.5; }
+.race-page .ranking h3 { margin-bottom: 4px; }
+.race-page .ranking .standings-round { margin-bottom: 14px; }
+.race-change { white-space: nowrap; font-weight: bold; }
+.race-page .section-header { flex-wrap: wrap; gap: 10px; }
+@media (max-width: 700px) {
+  .race-stories { grid-template-columns: 1fr; gap: 16px; }
+  .race-page .ranking th, .race-page .ranking td { padding-inline: 5px; }
+}
 .race-table small, .race-table td:nth-child(n+3) time, .race-label {
   display: block;
   font-size: 14px;

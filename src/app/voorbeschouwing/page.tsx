@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import SiteFrame from '@/components/site-frame';
 import { previewSchedule, type Preview } from '@/lib/previews';
+import { racePage } from '@/lib/race-pages';
 
 export const metadata = {
   title: 'Voorbeschouwing | Cross Punt',
@@ -50,7 +51,7 @@ function PreviewArticle({ preview }: { preview: Preview }) {
       <p className="preview-links">
         <a href={preview.source}>Wedstrijdinfo</a>
         {entry.source && <a href={entry.source}>Deelnemerslijst</a>}
-        <Link href="/kalender">Kalender</Link>
+        <Link href={`/kalender/${racePage(String(entry.id))?.women.id}`}>Wedstrijdpagina</Link>
       </p>
     </article>
   );

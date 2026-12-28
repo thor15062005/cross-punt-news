@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
     '/voorbeschouwing': ['./content/articles/*.mdoc'],
     '/quiz': ['./content/articles/*.mdoc'],
     '/renners': ['./content/articles/*.mdoc'],
+    '/kalender/*': ['./content/articles/*.mdoc'],
   },
   images: {
     remotePatterns: [

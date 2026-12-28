@@ -36,7 +36,7 @@ export default function SiteHeader({ entries }: { entries: SearchEntry[] }) {
         </Link>
         <nav className="site-nav" aria-label="Hoofdnavigatie">
           {navigation.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href ? 'page' : undefined}>
+            <Link key={href} href={href} aria-current={pathname === href || (href === '/kalender' && pathname.startsWith('/kalender/')) ? 'page' : undefined}>
               {label}
             </Link>
           ))}

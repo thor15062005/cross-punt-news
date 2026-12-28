@@ -1,0 +1,362 @@
+{
+  "18684": {
+    "round": 5,
+    "leaders": [
+      {
+        "name": "Sara Casasola",
+        "value": "175",
+        "change": 0
+      },
+      {
+        "name": "Lucinda Brand",
+        "value": "117",
+        "change": 0
+      },
+      {
+        "name": "Manon Bakker",
+        "value": "112",
+        "change": 0
+      },
+      {
+        "name": "Ceylin Del Carmen Alvarado",
+        "value": "111",
+        "change": null
+      },
+      {
+        "name": "Zoe Backstedt",
+        "value": "106",
+        "change": -1
+      }
+    ]
+  },
+  "18683": {
+    "round": 5,
+    "leaders": [
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "130",
+        "change": 0
+      },
+      {
+        "name": "Cameron Mason",
+        "value": "109",
+        "change": 0
+      },
+      {
+        "name": "Tibor Del Grosso",
+        "value": "108",
+        "change": 0
+      },
+      {
+        "name": "Joran Wyseure",
+        "value": "108",
+        "change": 0
+      },
+      {
+        "name": "Gerben Kuypers",
+        "value": "99",
+        "change": 2
+      }
+    ]
+  },
+  "18639": {
+    "round": 5,
+    "leaders": [
+      {
+        "name": "Inge van der Heijden",
+        "value": "65",
+        "change": 1
+      },
+      {
+        "name": "Aniek van Alphen",
+        "value": "65",
+        "change": -1
+      },
+      {
+        "name": "Denise Betsema",
+        "value": "58",
+        "change": 0
+      },
+      {
+        "name": "Amandine Fouquenet",
+        "value": "46",
+        "change": 0
+      },
+      {
+        "name": "Hélène Clauzel",
+        "value": "41",
+        "change": 1
+      }
+    ]
+  },
+  "18638": {
+    "round": 5,
+    "leaders": [
+      {
+        "name": "Joran Wyseure",
+        "value": "65",
+        "change": 0
+      },
+      {
+        "name": "Kevin Kuhn",
+        "value": "58",
+        "change": null
+      },
+      {
+        "name": "Felipe Orts Lloret",
+        "value": "56",
+        "change": null
+      },
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "52",
+        "change": 2
+      },
+      {
+        "name": "Niels Vandeputte",
+        "value": "41",
+        "change": -1
+      }
+    ]
+  },
+  "18694": {
+    "round": 5,
+    "leaders": [
+      {
+        "name": "Lucinda Brand",
+        "value": "4:03:52",
+        "change": null
+      },
+      {
+        "name": "Sara Casasola",
+        "value": "6:06",
+        "change": null
+      },
+      {
+        "name": "Denise Betsema",
+        "value": "8:25",
+        "change": null
+      },
+      {
+        "name": "Manon Bakker",
+        "value": "12:09",
+        "change": null
+      },
+      {
+        "name": "Alicia Franck",
+        "value": "15:23",
+        "change": null
+      }
+    ]
+  },
+  "18693": {
+    "round": 5,
+    "leaders": [
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "4:59:38",
+        "change": null
+      },
+      {
+        "name": "Gerben Kuypers",
+        "value": "0:26",
+        "change": null
+      },
+      {
+        "name": "Thibau Nys",
+        "value": "0:44",
+        "change": null
+      },
+      {
+        "name": "Jente Michels",
+        "value": "2:17",
+        "change": null
+      },
+      {
+        "name": "Cameron Mason",
+        "value": "3:37",
+        "change": null
+      }
+    ]
+  },
+  "18698": {
+    "round": 6,
+    "leaders": [
+      {
+        "name": "Aniek van Alphen",
+        "value": "80",
+        "change": 1
+      },
+      {
+        "name": "Inge van der Heijden",
+        "value": "74",
+        "change": -1
+      },
+      {
+        "name": "Denise Betsema",
+        "value": "69",
+        "change": 0
+      },
+      {
+        "name": "Amandine Fouquenet",
+        "value": "54",
+        "change": 0
+      },
+      {
+        "name": "Hélène Clauzel",
+        "value": "48",
+        "change": 0
+      }
+    ]
+  },
+  "18697": {
+    "round": 6,
+    "leaders": [
+      {
+        "name": "Joran Wyseure",
+        "value": "80",
+        "change": 0
+      },
+      {
+        "name": "Felipe Orts",
+        "value": "69",
+        "change": null
+      },
+      {
+        "name": "Kevin Kuhn",
+        "value": "58",
+        "change": -1
+      },
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "52",
+        "change": 0
+      },
+      {
+        "name": "Niels Vandeputte",
+        "value": "41",
+        "change": 0
+      }
+    ]
+  },
+  "18702": {
+    "round": 6,
+    "leaders": [
+      {
+        "name": "Sara Casasola",
+        "value": "215",
+        "change": 0
+      },
+      {
+        "name": "Lucinda Brand",
+        "value": "142",
+        "change": 0
+      },
+      {
+        "name": "Zoe Backstedt",
+        "value": "136",
+        "change": 2
+      },
+      {
+        "name": "Manon Bakker",
+        "value": "125",
+        "change": -1
+      },
+      {
+        "name": "Ceylin Alvarado",
+        "value": "119",
+        "change": null
+      }
+    ]
+  },
+  "18701": {
+    "round": 6,
+    "leaders": [
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "150",
+        "change": 0
+      },
+      {
+        "name": "Tibor Del Grosso",
+        "value": "133",
+        "change": 1
+      },
+      {
+        "name": "Joran Wyseure",
+        "value": "127",
+        "change": 1
+      },
+      {
+        "name": "Mathieu van der Poel",
+        "value": "120",
+        "change": 5
+      },
+      {
+        "name": "Cameron Mason",
+        "value": "114",
+        "change": -3
+      }
+    ]
+  },
+  "18704": {
+    "round": 7,
+    "leaders": [
+      {
+        "name": "Sara Casasola",
+        "value": "245",
+        "change": 0
+      },
+      {
+        "name": "Lucinda Brand",
+        "value": "182",
+        "change": 0
+      },
+      {
+        "name": "Manon Bakker",
+        "value": "146",
+        "change": 1
+      },
+      {
+        "name": "Ceylin Alvarado",
+        "value": "139",
+        "change": 1
+      },
+      {
+        "name": "Zoe Backstedt",
+        "value": "136",
+        "change": -2
+      }
+    ]
+  },
+  "18703": {
+    "round": 7,
+    "leaders": [
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "169",
+        "change": 0
+      },
+      {
+        "name": "Tibor Del Grosso",
+        "value": "163",
+        "change": 0
+      },
+      {
+        "name": "Joran Wyseure",
+        "value": "142",
+        "change": 0
+      },
+      {
+        "name": "Jente Michels",
+        "value": "134",
+        "change": 2
+      },
+      {
+        "name": "Cameron Mason",
+        "value": "131",
+        "change": 0
+      }
+    ]
+  }
+}

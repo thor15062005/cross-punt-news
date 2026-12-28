@@ -238,6 +238,13 @@ function seasonQuestions(day: SeasonQuiz): Question[] {
   return questions;
 }
 
+export function playableQuestions(day: QuizDay) {
+  return questionsFor(day).map((question, index) => {
+    const shift = (Number(day.date.slice(-2)) + index * 2) % question.choices.length;
+    return { ...question, choices: [...question.choices.slice(shift), ...question.choices.slice(0, shift)] };
+  });
+}
+
 export function questionsFor(day: QuizDay) {
   if ('edition' in day) return seasonQuestions(day);
   const { events, index, round, place } = day;

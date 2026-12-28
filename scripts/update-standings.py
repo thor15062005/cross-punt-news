@@ -15,6 +15,7 @@ from pypdf import PdfReader
 
 CONTENT = Path(__file__).resolve().parents[1] / 'content'
 TARGET = CONTENT / 'standings.json'
+ARCHIVE = CONTENT / 'race-standings.json'
 CALENDAR = CONTENT / 'calendar.json'
 COMPETITIONS = {
     'uci-world-cup': ('UCI Wereldbeker ', 'https://www.ucicyclocrossworldcup.com/nl/klassement'),
@@ -198,6 +199,42 @@ def x2o(url, label, dates):
     return dates.index(date) + 1, results
 
 
+def cyclocross24_x2o(season, category, fixtures, expected):
+    """Verify all round IDs and the latest winner when the organiser still shows an older round."""
+    code = 'WE' if category == 'women' else 'ME'
+    page = download(f'https://cyclocross24.com/nl/standings/x2o-trofee/{season}/{code}/').decode()
+    races = page.split("class='cx-cal-row cx-cal-row-standings ")[1:]
+    ids = [int(re.search(r"data-race='(\d+)'", row)[1]) for row in races]
+    if ids != [event[category]['id'] for event in fixtures]:
+        raise ValueError('X2O kalender komt niet overeen')
+    completed = [i for i, row in enumerate(races) if "class='cal_results cx-cal-results'" in row]
+    if completed != list(range(expected)):
+        raise ValueError('X2O wacht op de uitslag van de laatste manche')
+    winner = rider_name(unescape(re.search(r"class='rurl'>([^<]+)", races[expected - 1])[1]))
+    confirmed = fixtures[expected - 1][category].get('winner')
+    if not confirmed or winner.casefold() != confirmed.casefold():
+        raise ValueError('X2O winnaar nog niet bevestigd')
+    results = []
+    previous_gap = 0
+    for row in page.split("class='r1_row'")[1:]:
+        position = int(re.search(r"stand_position'>(\d+)<", row)[1])
+        name = rider_name(unescape(re.search(r"class='rurl'>([^<]+)", row)[1]))
+        value = re.search(r"stand_time cx24_points'>([^<]+)", row)[1]
+        if position != len(results) + 1 or not re.fullmatch(r'\d+:[0-5]\d:[0-5]\d' if not results else r'\d+:[0-5]\d', value):
+            raise ValueError('Ongeldige X2O-stand')
+        if results:
+            minutes, seconds = map(int, value.split(':'))
+            gap = minutes * 60 + seconds
+            if gap < previous_gap:
+                raise ValueError('Ongeldige X2O-achterstand')
+            previous_gap = gap
+        results.append({'name': name, 'value': value})
+    if len(results) < 5:
+        raise ValueError('Onvolledige X2O-stand')
+    return {'date': fixtures[expected - 1][category]['date'], 'round': expected,
+            'total': len(fixtures), 'source': 'Cyclocross24', 'results': results}
+
+
 def refresh(key, url, dates, season, saved):
     if key == 'x2o-trofee':
         data = {category: x2o(url, label, dates) for category, label in CATEGORIES.items()}
@@ -249,6 +286,21 @@ def news_sources(today):
     print(json.dumps(tables, ensure_ascii=False))
 
 
+def archive_round(archive, event, category, ranking, previous):
+    """Keep the published order, including the organiser's tie breaks."""
+    race = event[category]
+    if race.get('cancelled') or ranking['date'] != race['date']:
+        return
+    places = {}
+    if previous and previous['round'] + 1 == ranking['round']:
+        places = {row['name'].casefold(): number for number, row in enumerate(previous['results'], 1)}
+    leaders = []
+    for number, row in enumerate(ranking['results'][:5], 1):
+        old = places.get(row['name'].casefold())
+        leaders.append({**row, 'change': old - number if old is not None else None})
+    archive[str(race['id'])] = {'round': ranking['round'], 'leaders': leaders}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check', action='store_true', help='Check all sources without writing changes')
@@ -260,6 +312,7 @@ def main():
     if args.news:
         return news_sources(today)
     snapshot = json.loads(TARGET.read_text())
+    archive = json.loads(ARCHIVE.read_text()) if ARCHIVE.exists() else {}
     calendar = json.loads(CALENDAR.read_text())
     events = calendar['events']
     errors = []
@@ -276,6 +329,7 @@ def main():
                 errors.append(f'Superprestige uitslagen: {error}')
         dates = sorted(e['women']['date'] for e in events if e['name'].startswith(prefix))
         saved = snapshot['rankings'][key]
+        previous = saved.copy()
         expected = sum(date <= today for date in dates)
         if not check and all(expected <= saved[c]['round'] for c in CATEGORIES):
             print(f'{key}: up-to-date through round {saved["women"]["round"]}')
@@ -285,10 +339,25 @@ def main():
             if rankings['women']['round'] < expected:
                 print(f'{key}: wacht op de officiële stand na manche {expected}')
             for category in CATEGORIES:
-                if rankings[category]['round'] > saved[category]['round']:
+                if saved[category]['round'] < rankings[category]['round'] <= expected:
                     saved[category] = rankings[category]
         except Exception as error:
-            errors.append(f'{key}: {error}')
+            if key != 'x2o-trofee':
+                errors.append(f'{key}: {error}')
+            else:
+                print(f'{key}: {error}. Controleer Cyclocross24.')
+        if key == 'x2o-trofee' and expected and (check or any(saved[c]['round'] < expected for c in CATEGORIES)):
+            fixtures = sorted([e for e in events if e['name'].startswith(prefix)], key=lambda e: e['women']['date'])
+            for category in CATEGORIES:
+                if saved[category]['round'] >= expected and not check:
+                    continue
+                try:
+                    ranking = cyclocross24_x2o(snapshot['season'], category, fixtures, expected)
+                    print(f'Cyclocross24 X2O {category}: manche {expected}, {len(ranking["results"])} renners')
+                    if saved[category]['round'] < expected:
+                        saved[category] = ranking
+                except Exception as error:
+                    errors.append(f'X2O {category}: {error}')
         if key == 'superprestige' and expected:
             event = next(e for e in events if e['name'].startswith(prefix) and e['women']['date'] == dates[expected - 1])
             for category in CATEGORIES:
@@ -300,7 +369,13 @@ def main():
                         saved[category] = ranking
                 except Exception as error:
                     print(f'Cyclocross24 {category}: {error}. Controleer officiële bron.')
+        for category in CATEGORIES:
+            ranking = saved[category]
+            if ranking['round'] > previous[category]['round'] and ranking['date'] <= today:
+                event = next(e for e in events if e['name'].startswith(prefix) and e[category]['date'] == ranking['date'])
+                archive_round(archive, event, category, ranking, previous[category])
     if not check:
+        ARCHIVE.write_text(json.dumps(archive, ensure_ascii=False, indent=2) + '\n')
         CALENDAR.write_text(json.dumps(calendar, ensure_ascii=False, indent=2) + '\n')
         TARGET.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + '\n')
     if errors:

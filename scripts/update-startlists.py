@@ -13,6 +13,8 @@ from pypdf import PdfReader
 
 CONTENT = Path(__file__).resolve().parents[1] / 'content'
 TARGET = CONTENT / 'startlists.json'
+TIMES = CONTENT / 'race-times.json'
+MONTHS = 'januari februari maart april mei juni juli augustus september oktober november december'.split()
 CATEGORIES = {'women': 'Vrouwen', 'men': 'Mannen'}
 # Organiser pages provide the same PDF when Cyclocross24 is unavailable to GitHub.
 ORGANISERS = {
@@ -60,13 +62,18 @@ def x2o_url(event, category):
     return None
 
 
-def list_url(event, category, season):
+def list_url(event, category, season, times):
     race = event[category]
     source = f'https://cyclocross24.com/nl/race/{race["id"]}/'
     try:
         page = download(source).decode()
         if f'Elite {CATEGORIES[category]}' not in page.split('</title>')[0]:
             raise ValueError('Wrong category')
+        date = datetime.fromisoformat(race['date'])
+        label = f'{date.day} {MONTHS[date.month - 1]} {date.year}'
+        start = re.search(rf"info_results_low['\"]>{label}, ((?:[01]\d|2[0-3]):[0-5]\d) \(", page)
+        if start and start[1] != '00:00':
+            times[str(race['id'])] = start[1]
         block = page.split('Deelnemers</h3>', 1)[1].split('</div>', 1)[0]
         link = re.search(r"""href=['"](https://[^'"]+\.pdf(?:\?[^'"]*)?)['"]""", block)
         if link:
@@ -170,6 +177,10 @@ def belgian_entries(category, race):
                 active = False
             elif active and re.fullmatch(r'[^\d]+', cell):
                 names.append(rider_name(cell))
+    if not names:
+        # A day link can temporarily point to the other day's sheet.
+        print(f'{url}: geen elitecategorie voor {category}, vorige bevestigde lijst behouden')
+        return None
     return {'source': url, 'riders': checked_names(names)}
 
 
@@ -215,13 +226,13 @@ def world_entries(category, race):
     return {'source': WK + '?tab=riders', 'riders': checked_names(names)}
 
 
-def entries_for(event, category, season):
+def entries_for(event, category, season, times):
     race = event[category]
     if event['name'].startswith('Belgisch Kampioenschap '):
         return belgian_entries(category, race)
     if event['name'].startswith('UCI Wereldkampioenschap '):
         return world_entries(category, race)
-    url = list_url(event, category, season)
+    url = list_url(event, category, season, times)
     if not url:
         return None
     return pdf_entries(url, category, race)
@@ -237,28 +248,37 @@ def main():
     calendar = json.loads((CONTENT / 'calendar.json').read_text())
     today = datetime.now(ZoneInfo('Europe/Brussels')).date()
     lists = json.loads(TARGET.read_text()) if TARGET.exists() else {}
+    times = json.loads(TIMES.read_text()) if TIMES.exists() else {}
     errors = []
     for event in calendar['events']:
-        if not event['name'].startswith((*ORGANISERS, 'X2O Trofee ', 'Belgisch Kampioenschap ', 'UCI Wereldkampioenschap ')):
-            continue
+        featured = event['name'].startswith((*ORGANISERS, 'X2O Trofee ', 'Belgisch Kampioenschap ', 'UCI Wereldkampioenschap '))
         for category in CATEGORIES:
+            if category not in event:
+                continue
             race = event[category]
             date = datetime.fromisoformat(race['date']).date()
             window = 45 if event['name'].startswith(('Belgisch Kampioenschap ', 'UCI Wereldkampioenschap ')) else 10
+            if not featured:
+                window = 3
             if race.get('cancelled') or not today <= date <= today + timedelta(days=window):
                 continue
             key = str(race['id'])
             try:
-                data = entries_for(event, category, calendar['season'])
+                data = entries_for(event, category, calendar['season'], times)
                 if not data:
                     print(f'{key}: nog geen deelnemerslijst')
-                    lists.pop(key, None)
+                    if not event['name'].startswith('Belgisch Kampioenschap '):
+                        lists.pop(key, None)
                     continue
                 lists[key] = data
                 print(f'{key}: {len(data["riders"])} deelnemers')
             except Exception as error:
-                errors.append(f'{key}: {error}')
+                if featured:
+                    errors.append(f'{key}: {error}')
+                else:
+                    print(f'{key}: {error}')
     TARGET.write_text(json.dumps(lists, ensure_ascii=False, indent=2) + '\n')
+    TIMES.write_text(json.dumps(times, indent=2, sort_keys=True) + '\n')
     if errors:
         raise SystemExit('\n'.join(errors))
 

@@ -62,23 +62,26 @@ function Comparison({ category }: { category: Category }) {
 
 type Picks = Record<string, string>;
 
-function Prediction({ race, category, now, saved, save }: {
+function Prediction({ race, category, now, saved, save, detail }: {
   race: Race[Category];
   category: Category;
   now: string;
   saved?: string;
   save: (name: string) => void;
+  detail: boolean;
 }) {
   const [choice, setChoice] = useState('');
   const eligible = race.starters.find(name => saved && riderKey(name) === riderKey(saved));
-  const selected = choice || eligible || '';
+  const selected = race.starters.includes(choice) ? choice : eligible || '';
   const open = isOpen(race, now);
   const correct = saved && race.winner && riderKey(saved) === riderKey(race.winner);
   return (
     <section className="prediction-card">
       <h3>{categories[category]}</h3>
       <p className="standings-round">
-        {formatDate(race.date)}{open ? ` · Sluit om ${race.time} uur` : ' · Voorspelling gesloten'}
+        {formatDate(race.date)}
+        {race.cancelled ? ' · Afgelast' : race.time !== '00:00' ? ` · Start om ${race.time} uur` :
+          !race.winner && now.slice(0, 10) <= race.date ? ' · Startuur nog onbekend' : ''}
       </p>
       {open && race.starters.length > 0 && (
         <div className="prediction-form">
@@ -86,10 +89,12 @@ function Prediction({ race, category, now, saved, save }: {
           <button type="button" disabled={!selected || selected === eligible} onClick={() => save(selected)}>
             {saved ? 'Wijzig voorspelling' : 'Bewaar voorspelling'}
           </button>
-          <a className="ranking-source" href={race.source}>Deelnemerslijst · {race.starters.length} renners</a>
+          {!detail && <a className="ranking-source" href={race.source}>Deelnemerslijst · {race.starters.length} renners</a>}
         </div>
       )}
       {open && !race.starters.length && <p className="prediction-status">De voorspelling opent zodra de deelnemerslijst beschikbaar is.</p>}
+      {!open && !race.cancelled && !race.winner && race.time === '00:00' && now.slice(0, 10) <= race.date &&
+        <p className="prediction-status">Voorspellen kan zodra het startuur en de deelnemerslijst bekend zijn.</p>}
       <div aria-live="polite" className="prediction-status">
         {saved && <p>Jouw voorspelling <strong>{saved}</strong>{open && eligible && ' · Bewaard'}</p>}
         {open && saved && !eligible && race.starters.length > 0 && (
@@ -97,18 +102,49 @@ function Prediction({ race, category, now, saved, save }: {
         )}
         {race.winner ? (
           <p>Winnaar <strong>{race.winner}</strong>{saved && (correct ? ' · Juist voorspeld!' : ' · Verkeerd voorspeld')}</p>
-        ) : !open && <p>Wachten op de uitslag.</p>}
+        ) : !open && !race.cancelled && (race.time !== '00:00' || now.slice(0, 10) > race.date) && <p>Wachten op de uitslag.</p>}
       </div>
+      {detail && !race.cancelled && (
+        <div className="race-entry-links">
+          {race.starters.length > 0 && (
+            <details>
+              <summary>Deelnemers ({race.starters.length})</summary>
+              <ul>{race.starters.map(name => <li key={name}>{name}</li>)}</ul>
+              <a href={race.source}>Bron deelnemerslijst</a>
+            </details>
+          )}
+          <a href={`https://cyclocross24.com/nl/race/${race.id}/`}>
+            {race.winner ? 'Volledige uitslag' : 'Wedstrijdinfo en deelnemers'} op Cyclocross24 ↗
+          </a>
+        </div>
+      )}
     </section>
   );
 }
 
 export default function RiderTools({ initialTime }: { initialTime: string }) {
   const [category, setCategory] = useState<Category>('women');
+  return (
+    <>
+      <div className="rider-switch" role="group" aria-label="Categorie">
+        {(['women', 'men'] as const).map(key => (
+          <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>
+            {categories[key]}
+          </button>
+        ))}
+      </div>
+      <Comparison key={category} category={category} />
+      <RacePredictions initialTime={initialTime} />
+    </>
+  );
+}
+
+export function RacePredictions({ initialTime, event }: { initialTime: string; event?: Race }) {
   const [now, setNow] = useState(initialTime);
-  const [race, setRace] = useState(() => races.find(item =>
+  const [selectedRace, setRace] = useState(() => event ?? races.find(item =>
     isOpen(item.women, initialTime) || isOpen(item.men, initialTime)
   ) ?? races.at(-1)!);
+  const race = event ?? selectedRace;
   const [picks, setPicks] = useState<Picks>({});
   const [error, setError] = useState('');
 
@@ -144,38 +180,32 @@ export default function RiderTools({ initialTime }: { initialTime: string }) {
   }
 
   return (
-    <>
-      <div className="rider-switch" role="group" aria-label="Categorie">
+    <section id="voorspellen" className={event ? 'race-entries' : 'reports'}>
+      {!event && (
+        <>
+          <div className="section-header"><h2>Voorspel de winnaars</h2></div>
+          <p className="calendar-info">Je voorspellingen blijven in deze browser. Alle tijden zijn Belgisch.</p>
+          <p className="calendar-info">Je kunt alleen renners op de deelnemerslijst van deze cross kiezen. Reserves zijn uitgesloten.</p>
+          <label className="rider-select race-choice">
+            Wedstrijd
+            <select value={race.women.id} onChange={event => {
+              const selected = races.find(item => item.women.id === Number(event.target.value));
+              if (selected) setRace(selected);
+            }}>
+              {races.map(item => (
+                <option key={item.women.id} value={item.women.id}>{formatDate(item.women.date)} · {item.name}</option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <div className="rider-pair">
         {(['women', 'men'] as const).map(key => (
-          <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>
-            {categories[key]}
-          </button>
+          <Prediction key={race[key].id} race={race[key]} category={key} now={now} detail={!!event}
+            saved={picks[race[key].id]} save={name => save(race[key], name)} />
         ))}
       </div>
-      <Comparison key={category} category={category} />
-      <section id="voorspellen" className="reports">
-        <div className="section-header"><h2>Voorspel de winnaars</h2></div>
-        <p className="calendar-info">Je voorspellingen blijven in deze browser. Alle tijden zijn Belgisch.</p>
-        <p className="calendar-info">Je kunt alleen renners op de deelnemerslijst van deze cross kiezen. Reserves zijn uitgesloten.</p>
-        <label className="rider-select race-choice">
-          Wedstrijd
-          <select value={race.women.id} onChange={event => {
-            const selected = races.find(item => item.women.id === Number(event.target.value));
-            if (selected) setRace(selected);
-          }}>
-            {races.map(item => (
-              <option key={item.women.id} value={item.women.id}>{formatDate(item.women.date)} · {item.name}</option>
-            ))}
-          </select>
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <div className="rider-pair">
-          {(['women', 'men'] as const).map(key => (
-            <Prediction key={race[key].id} race={race[key]} category={key} now={now}
-              saved={picks[race[key].id]} save={name => save(race[key], name)} />
-          ))}
-        </div>
-      </section>
-    </>
+    </section>
   );
 }

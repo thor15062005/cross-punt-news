@@ -48,7 +48,9 @@ function RaceTable({ rows, label }: { rows: Event[]; label: string }) {
                 {split && <span> – {dates.format(new Date(lastDate!))}</span>}
               </td>
               <th scope="row">
-                {event.name}
+                <Link className="race-name" href={`/kalender/${event.women?.id ?? event.men?.id}`} prefetch={false}>
+                  {event.name} <span aria-hidden="true">→</span>
+                </Link>
                 <small>{countries.of(event.country)} · {event.class}</small>
               </th>
               <td><span className="race-label">Vrouwen</span><RaceResult race={event.women} showDate={split} /></td>

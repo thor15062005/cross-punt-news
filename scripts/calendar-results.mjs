@@ -13,7 +13,7 @@ export async function pendingRaces(day, existing) {
     const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const reportSlug = `${race.date}-${slug}-elite-${label}`;
     const report = existing.includes(reportSlug + '.mdoc');
-    return [{ name: event.name, place, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
+    return [{ name: event.name, place, id: race.id, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
   }));
   const races = [];
   for (const race of pending) {

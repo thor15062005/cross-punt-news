@@ -1,12 +1,16 @@
 """Synchronise both elite calendars without depending on article publication."""
 import json
+import re
+import sys
 import subprocess
 from datetime import date, datetime
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 TARGET = Path(__file__).resolve().parents[1] / 'content' / 'calendar.json'
+FEATURED = ('UCI Wereldbeker ', 'Superprestige ', 'X2O Trofee ', 'Belgisch Kampioenschap ', 'UCI Wereldkampioenschap ')
 
 
 class Calendar(HTMLParser):
@@ -93,6 +97,61 @@ def load(season, category):
     return parser.races
 
 
+def update_results():
+    """Only add a winner if the matching elite result has a finish time."""
+    calendar = json.loads(TARGET.read_text())
+    now = datetime.now(ZoneInfo('Europe/Brussels'))
+    today = now.date().isoformat()
+    times = json.loads((TARGET.parent / 'race-times.json').read_text())
+    changed = False
+    for label, code, title in [('women', 'WE', 'Vrouwen'), ('men', 'ME', 'Mannen')]:
+        pending = [event for event in calendar['events'] if not event['name'].startswith(FEATURED)
+                   and label in event and event[label]['date'] <= today
+                   and not event[label].get('winner') and not event[label].get('cancelled')]
+        if not pending:
+            continue
+        rows = {row['id']: row for row in load(calendar['season'], code).values()}
+        for event in pending:
+            race = event[label]
+            row = rows.get(race['id'])
+            if not row or row['date'] != race['date']:
+                continue
+            if row.get('cancelled'):
+                race['cancelled'] = True
+                changed = True
+                continue
+            if not row.get('winner'):
+                continue
+            url = f'https://cyclocross24.com/nl/race/{race["id"]}/'
+            try:
+                page = subprocess.check_output(['curl', '-fsSL', '--max-time', '15', url], text=True)
+            except subprocess.CalledProcessError:
+                continue
+            first = re.search(r"<tr class='[^']*r1_result'[^>]*>(.*?)</tr>", page, re.S)
+            if not first or f'Elite {title}' not in page.split('</title>')[0]:
+                continue
+            result = first[1]
+            name = re.search(r"class='rurl'>([^<]+)", result)
+            finish = re.search(r"class='res_time\s*'>(\d{1,2}:\d{2}(?::\d{2})?)<", result)
+            if not name or not finish or not re.search(r"class='res_position\s*'>1<", result):
+                continue
+            if sorted(unescape(name[1]).casefold().split()) != sorted(row['winner'].casefold().split()):
+                continue
+            duration = sum(int(part) * 60 ** i for i, part in enumerate(reversed(finish[1].split(':'))))
+            if not 1200 <= duration <= 7200:
+                continue
+            start = times.get(str(race['id']))
+            if race['date'] == today and start:
+                hours, minutes = map(int, start.split(':'))
+                if now.hour * 3600 + now.minute * 60 + now.second < hours * 3600 + minutes * 60 + duration:
+                    continue
+            race['winner'] = row['winner']
+            changed = True
+            print(f'{event["name"]} {title}: {race["winner"]}')
+    if changed:
+        TARGET.write_text(json.dumps(calendar, ensure_ascii=False, indent=2) + '\n')
+
+
 def main():
     today = datetime.now(ZoneInfo('Europe/Brussels')).date()
     year = today.year if today.month >= 8 else today.year - 1
@@ -122,4 +181,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:] == ['--results']:
+        update_results()
+    else:
+        main()
