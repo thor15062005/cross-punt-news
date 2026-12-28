@@ -39,10 +39,15 @@ jobs:
         id: calendar
         run: |
           node --input-type=module <<'JS'
-          import { appendFile } from 'node:fs/promises';
+          import { appendFile, readFile } from 'node:fs/promises';
           import { isRaceDay, belgianDay } from './scripts/daily-articles.mjs';
           const day = belgianDay();
-          const raceDay = await isRaceDay(day);
+          const calendar = JSON.parse(await readFile('content/calendar.json'));
+          const standings = JSON.parse(await readFile('content/standings.json'));
+          const x2o = standings.rankings['x2o-trofee'];
+          const pending = calendar.events.some(event => event.name.startsWith('X2O Trofee ') &&
+            ['women', 'men'].some(key => !event[key].cancelled && event[key].date <= day && event[key].date > x2o[key].date));
+          const raceDay = await isRaceDay(day) || pending;
           console.log(`${day}: wedstrijddag = ${raceDay}`);
           await appendFile(process.env.GITHUB_OUTPUT, `race_day=${raceDay}\n`);
           JS

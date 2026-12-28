@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import runpy
 import subprocess
 import sys
 from datetime import datetime
@@ -176,27 +177,80 @@ def superprestige(text, category, dates, history=False):
     return round_number, results
 
 
-def x2o(url, label, dates):
-    html = download(url + label + '/').decode()
-    # Only the timing link identifies which round the table covers, not the page cache date.
-    stamp = re.search(r'acn-timing\.com/[^" ]*/ctx/(\d{8})_x2o/', html)[1]
-    date = datetime.strptime(stamp, '%Y%m%d').date().isoformat()
+def x2o_table(html):
+    table = html.split("<div class='standing uitslagen'><table>", 1)[1].split('</table>', 1)[0]
     results = []
-    leader = None
-    for row in html.split('class="standing-row-pos">')[1:]:
+    totals = {}
+    previous_time = -1
+    previous_rank = 0
+    for row in table.split('class="standing-row-pos">')[1:]:
         rank = int(row.split('<', 1)[0])
         name, time = re.findall(r'<h5>([^<]+)</h5>', row.split('</tr>', 1)[0])
         name = rider_name(unescape(name))
+        if not re.fullmatch(r'\d+:[0-5]\d:[0-5]\d', time):
+            raise ValueError('Ongeldige X2O-tijd')
         h, m, s = map(int, time.split(':'))
         seconds = h * 3600 + m * 60 + s
-        if leader is None:
+        tied = seconds == previous_time and rank == previous_rank
+        if (rank != len(results) + 1 and not tied) or name in totals or seconds < previous_time:
+            raise ValueError('Onvolledige of ongeordende X2O-tabel')
+        previous_time, previous_rank = seconds, rank
+        if not results:
             leader = seconds
+        totals[name] = seconds
         gap = seconds - leader
-        if gap < 0 or rank > len(results) + 1:
-            raise ValueError('Invalid X2O timing')
         value = time if not results else f'{gap // 60}:{gap % 60:02}'
         results.append({'name': name, 'value': value})
-    return dates.index(date) + 1, results
+    return results, totals
+
+
+def x2o_official(home, url, category, fixtures, expected, saved):
+    """The hidden timing link can be stale even when both public tables are current."""
+    label = CATEGORIES[category]
+    heading = f'Elite {label.title()}'
+    page = download(url + label + '/').decode()
+    if f'>Klassement - {heading}<' not in page:
+        raise ValueError('Verkeerde X2O-categorie')
+    results, totals = x2o_table(page)
+    top, _ = x2o_table(home.split(f'>{heading}<', 1)[1])
+    if len(top) != 3 or results[:3] != top or len(results) < max(5, len(saved['results'])):
+        raise ValueError('X2O-tabel onvolledig of afwijkende top drie')
+
+    event = fixtures[expected - 1]
+    race = event[category]
+    place = event['name'].removeprefix('X2O Trofee ').split(' - ')[0]
+    official = runpy.run_path(str(CONTENT.parent / 'scripts' / 'official-results.py'))
+    result = official['read_result']({'name': event['name'], 'place': place, 'date': race['date'], 'category': label})
+    if not result or not result[0]:
+        raise ValueError('Wacht op de officiële uitslag van de manche')
+    winner = result[0][0]
+    if (race.get('winner') and race['winner'].casefold() != winner['name'].casefold()) or winner['name'] not in totals:
+        raise ValueError('X2O-winnaar komt niet overeen')
+    duration = official['seconds'](winner['time'])
+    times = json.loads((CONTENT / 'race-times.json').read_text())
+    starts = json.loads((CONTENT / 'race-starts.json').read_text())
+    start = times.get(str(race['id'])) or starts[race['date']][0 if category == 'women' else 1]
+    finish = datetime.fromisoformat(race['date'] + 'T' + start).replace(tzinfo=ZoneInfo('Europe/Brussels'))
+    if start == '00:00' or result[3].timestamp() <= finish.timestamp() + duration:
+        raise ValueError('Uitslag nog niet bevestigd na de finish')
+
+    # Article 4 caps the round deficit at five minutes. Bonuses can only reduce it.
+    # Compare absolute times to the previous table so an old table cannot pass as a new round.
+    old = saved['results']
+    if saved['round'] == expected:
+        if [row['value'] for row in results] != [row['value'] for row in old]:
+            raise ValueError('X2O-tijden wijken af van de bevestigde stand')
+    elif saved['round'] + 1 == expected:
+        leader = official['seconds'](old[0]['value'])
+        previous = {row['name']: leader + (official['seconds'](row['value']) if i else 0)
+                    for i, row in enumerate(old)}
+        increments = [total - previous[name] for name, total in totals.items() if name in previous]
+        if len(increments) < 5 or any(not duration - 60 <= delta <= duration + 300 for delta in increments):
+            raise ValueError('X2O-tijden passen niet bij de laatste manche')
+    else:
+        raise ValueError('Geen aansluitende X2O-stand om te vergelijken')
+    print(f'X2O Trofee {label}: manche {expected} {place}, {len(results)} renners, top drie en uitslag bevestigd')
+    return {'date': race['date'], 'round': expected, 'total': len(fixtures), 'source': 'X2O Trofee', 'results': results}
 
 
 def cyclocross24_x2o(season, category, fixtures, expected):
@@ -236,11 +290,8 @@ def cyclocross24_x2o(season, category, fixtures, expected):
 
 
 def refresh(key, url, dates, season, saved):
-    if key == 'x2o-trofee':
-        data = {category: x2o(url, label, dates) for category, label in CATEGORIES.items()}
-    else:
-        parse = world_cup if key == 'uci-world-cup' else superprestige
-        data = {category: parse(text, category, dates) for category, text in pdf_standings(url, season)}
+    parse = world_cup if key == 'uci-world-cup' else superprestige
+    data = {category: parse(text, category, dates) for category, text in pdf_standings(url, season)}
     rankings = {}
     for category, (round_number, results) in data.items():
         print(f'{key} {category}: manche {round_number}, {len(results)} renners')
@@ -334,23 +385,35 @@ def main():
         if not check and all(expected <= saved[c]['round'] for c in CATEGORIES):
             print(f'{key}: up-to-date through round {saved["women"]["round"]}')
             continue
-        try:
-            rankings = refresh(key, url, dates, snapshot['season'], saved)
-            if rankings['women']['round'] < expected:
-                print(f'{key}: wacht op de officiële stand na manche {expected}')
-            for category in CATEGORIES:
-                if saved[category]['round'] < rankings[category]['round'] <= expected:
-                    saved[category] = rankings[category]
-        except Exception as error:
-            if key != 'x2o-trofee':
+        if key != 'x2o-trofee':
+            try:
+                rankings = refresh(key, url, dates, snapshot['season'], saved)
+                if rankings['women']['round'] < expected:
+                    print(f'{key}: wacht op de officiële stand na manche {expected}')
+                for category in CATEGORIES:
+                    if saved[category]['round'] < rankings[category]['round'] <= expected:
+                        saved[category] = rankings[category]
+            except Exception as error:
                 errors.append(f'{key}: {error}')
-            else:
-                print(f'{key}: {error}. Controleer Cyclocross24.')
         if key == 'x2o-trofee' and expected and (check or any(saved[c]['round'] < expected for c in CATEGORIES)):
             fixtures = sorted([e for e in events if e['name'].startswith(prefix)], key=lambda e: e['women']['date'])
+            try:
+                home = download('https://x2otrofee.be/').decode()
+                if f'Klassementen {snapshot["season"]}' not in home:
+                    raise ValueError('Verkeerd X2O-seizoen')
+            except Exception as error:
+                print(f'X2O homepage: {error}')
+                home = ''
             for category in CATEGORIES:
                 if saved[category]['round'] >= expected and not check:
                     continue
+                try:
+                    ranking = x2o_official(home, url, category, fixtures, expected, saved[category])
+                    if saved[category]['round'] < expected:
+                        saved[category] = ranking
+                    continue
+                except Exception as error:
+                    print(f'X2O {category}: {error}. Controleer Cyclocross24.')
                 try:
                     ranking = cyclocross24_x2o(snapshot['season'], category, fixtures, expected)
                     print(f'Cyclocross24 X2O {category}: manche {expected}, {len(ranking["results"])} renners')

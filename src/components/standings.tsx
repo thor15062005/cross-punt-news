@@ -70,7 +70,7 @@ function RankingTable({ competition, category, ranking, showRound }: {
           ))}
         </tbody>
       </table>
-      <a className="ranking-source" href={source(competition.id, category, ranking)}>Bron {ranking.round <= 5 ? 'Cyclocross24' : ranking.source ?? competition.title} · {label}</a>
+      <a className="ranking-source" href={source(competition.id, category, ranking)}>Bron {ranking.source ?? (ranking.round <= 5 ? 'Cyclocross24' : competition.title)} · {label}</a>
     </div>
   );
 }
