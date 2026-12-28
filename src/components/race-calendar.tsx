@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import calendar from '../../content/calendar.json';
+import { belgianTime, calendarRaces } from '@/lib/riders';
 
 type Race = { id: number; date: string; winner?: string; cancelled?: boolean };
 type Event = { name: string; country: string; class: string; women?: Race; men?: Race };
@@ -60,6 +61,45 @@ function RaceTable({ rows, label }: { rows: Event[]; label: string }) {
         })}
       </tbody>
     </table>
+  );
+}
+
+export function RaceLinks({ now }: { now: Date }) {
+  const today = belgianTime(now).slice(0, 10);
+  const upcoming = calendarRaces.flatMap(event => {
+    const pending = [event.women, event.men].filter(race => !race.cancelled && !race.winner && race.date >= today);
+    if (!pending.length) return [];
+    const date = pending.map(race => race.date).sort()[0];
+    return [{ event, date, label: date === today ? 'Vandaag' : 'Binnenkort' }];
+  }).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+  const recent = calendarRaces.flatMap(event => {
+    if (upcoming.some(item => item.event === event)) return [];
+    const dates = [event.women, event.men].filter(race => race.winner && race.date <= today)
+      .map(race => race.date);
+    if (!dates.length) return [];
+    return [{ event, date: dates.sort().at(-1)!, label: 'Uitslagen' }];
+  }).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3 - upcoming.length);
+  const links = [...upcoming, ...recent];
+  if (!links.length) return null;
+  return (
+    <nav className="home-races" aria-labelledby="race-links-title">
+      <div className="home-races-header">
+        <h2 id="race-links-title">Wedstrijdpagina’s</h2>
+        <Link href="/kalender">Alle veldritten <span aria-hidden="true">→</span></Link>
+      </div>
+      <div className="home-race-links">
+        {links.map(({ event, date, label }, index) => (
+          <Link key={event.women.id} href={`/kalender/${event.women.id}`}>
+            <span className="home-race-date">
+              {index === 0 && label === 'Binnenkort' ? 'Volgende cross' : label}
+              {' · '}<time dateTime={date}>{dates.format(new Date(date))}</time>
+            </span>
+            <strong>{event.name}</strong>
+            <span className="home-race-arrow" aria-hidden="true">→</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
   );
 }
 

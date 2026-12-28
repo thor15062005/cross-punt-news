@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { previewSchedule } from '@/lib/previews';
 import ArticleCard, { ArticleDate, ArticleImage } from '@/components/article-card';
-import { CalendarPreview } from '@/components/race-calendar';
+import { CalendarPreview, RaceLinks } from '@/components/race-calendar';
 import { StandingsPreview } from '@/components/standings';
 import SiteFrame from '@/components/site-frame';
 import { getArticles, getRaceReports } from '@/lib/content';
@@ -11,7 +11,8 @@ const previewDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'l
 
 export default async function HomePage() {
   await connection();
-  const { published } = previewSchedule(new Date());
+  const now = new Date();
+  const { published } = previewSchedule(now);
   const latest = published[0];
   const previews = published.filter(item => item.entry.date === latest?.entry.date);
   const articles = await getArticles();
@@ -29,6 +30,7 @@ export default async function HomePage() {
     <SiteFrame articles={articles}>
       <main className="container home">
         <h1 className="visually-hidden">Cross Punt | Veldritnieuws</h1>
+        <RaceLinks now={now} />
         {latest && (
           <section className="home-preview" aria-labelledby="preview-title">
             <div className="home-preview-header">
