@@ -4,6 +4,38 @@ import { standings, source, type Category, type Competition, type Ranking } from
 const dateFormat = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const categories = { women: 'Vrouwen', men: 'Mannen' } as const;
 
+const points = {
+  'uci-world-cup': [40, 30, 25, ...Array.from({ length: 22 }, (_, i) => 22 - i)],
+  superprestige: Array.from({ length: 15 }, (_, i) => 15 - i),
+};
+
+function PointsGuide({ competition }: { competition: typeof standings[number] }) {
+  if (competition.timed) return null;
+  const scale = points[competition.id];
+  const rounds = competition.women.total;
+  return (
+    <details className="points-guide">
+      <summary>
+        <strong>Punten per manche</strong>
+        <span>1e plaats {scale[0]} pt · 2e {scale[1]} pt · 3e {scale[2]} pt</span>
+      </summary>
+      <p>
+        Bij de vrouwen en de mannen krijgt de top {scale.length} punten.
+        Vanaf de {scale.length + 1}e plaats krijg je geen punten. Wie alle {rounds} manches wint,
+        haalt het maximum van <strong>{rounds * scale[0]} punten</strong>.
+      </p>
+      <dl>
+        {scale.map((value, index) => (
+          <div key={index}>
+            <dt>{index + 1}e</dt>
+            <dd>{value} pt</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 function Round({ ranking }: { ranking: Ranking }) {
   return (
     <p className="standings-round">
@@ -85,6 +117,7 @@ export default function Standings() {
         <section key={competition.id} id={competition.id} className="calendar-month">
           <h2>{competition.title}</h2>
           {competition.women.round === competition.men.round && <Round ranking={competition.women} />}
+          <PointsGuide competition={competition} />
           <div className="rankings">
             {(['women', 'men'] as const).map(category => (
               <RankingTable key={category} competition={competition} category={category} ranking={competition[category]}
