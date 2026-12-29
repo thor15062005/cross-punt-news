@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import type { Question } from '@/lib/quiz';
+import { shuffleQuestions } from '@/lib/quiz-order';
 
-export default function QuizGame({ questions }: { questions: Question[] }) {
+export default function QuizGame({ questions: initial }: { questions: Question[] }) {
+  const [questions, setQuestions] = useState(initial);
   const [answers, setAnswers] = useState<string[]>([]);
   const [step, setStep] = useState(0);
   const current = questions[step];
@@ -14,7 +16,11 @@ export default function QuizGame({ questions }: { questions: Question[] }) {
     return (
       <div className="quiz-game" aria-live="polite">
         <h2>Je scoort {score} op {questions.length}</h2>
-        <button className="quiz-next" onClick={() => { setAnswers([]); setStep(0); }}>Opnieuw spelen</button>
+        <button className="quiz-next" onClick={() => {
+          setQuestions(shuffleQuestions(initial));
+          setAnswers([]);
+          setStep(0);
+        }}>Opnieuw spelen</button>
       </div>
     );
   }

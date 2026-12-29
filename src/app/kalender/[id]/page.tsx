@@ -10,7 +10,8 @@ import SiteFrame from '@/components/site-frame';
 import { PointsGuide } from '@/components/standings';
 import { getArticles, getRaceReports } from '@/lib/content';
 import { previewSchedule } from '@/lib/previews';
-import { formatDate, playableQuestions, quizSchedule } from '@/lib/quiz';
+import { formatDate, questionsFor, quizSchedule } from '@/lib/quiz';
+import { shuffleQuestions } from '@/lib/quiz-order';
 import { racePage, reportSlug } from '@/lib/race-pages';
 import { belgianTime, categories, type Race } from '@/lib/riders';
 import { standings } from '@/lib/standings';
@@ -146,7 +147,7 @@ export default async function RacePage({ params }: Props) {
         {quizzes.map(day => (
           <details key={day.date} className="race-quiz">
             <summary>Speel de wedstrijdquiz{day.split && (day.women ? ' · Vrouwen' : ' · Mannen')} · 5 vragen</summary>
-            <QuizGame questions={playableQuestions(day)} />
+            <QuizGame questions={shuffleQuestions(questionsFor(day))} />
           </details>
         ))}
         <PreviousEdition event={event} />

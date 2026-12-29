@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import QuizGame from '@/components/quiz-game';
 import SiteFrame from '@/components/site-frame';
-import { formatDate, playableQuestions, quizSchedule } from '@/lib/quiz';
+import { formatDate, questionsFor, quizSchedule } from '@/lib/quiz';
+import { shuffleQuestions } from '@/lib/quiz-order';
 
 export const metadata = {
   title: 'Veldritquiz | Cross Punt',
@@ -19,7 +20,7 @@ export default async function QuizPage({ searchParams }: { searchParams: Promise
       {formatDate(item.date)} · {item.place}{item.split && (item.women ? ' (vrouwen)' : ' (mannen)')}
     </Link>
   ));
-  const questions = day && playableQuestions(day);
+  const questions = day && shuffleQuestions(questionsFor(day));
 
   return (
     <SiteFrame>
