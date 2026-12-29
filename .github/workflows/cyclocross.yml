@@ -124,6 +124,7 @@ jobs:
           EXTRA_ARTICLE: ${{ needs.prepare.outputs.extra }}
         run: |
           node scripts/install-cyclocross.mjs
+          if [ "$EDITION" = "races" ]; then node scripts/update-race-videos.mjs; fi
           npm ci --no-audit
           npm run build
       - name: Controleer alle testartikels en foto's via de productiebuild
@@ -141,7 +142,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- content/articles public/images content/calendar.json
+          git add -- content/articles public/images content/calendar.json content/race-videos.json
           if git diff --cached --quiet; then exit 0; fi
           git diff --cached --check
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified cyclocross articles and results'

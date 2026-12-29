@@ -2,18 +2,23 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const path = 'content/calendar.json';
 
+export function reportInfo(event, key) {
+  const race = event[key];
+  const category = key === 'women' ? 'vrouwen' : 'mannen';
+  const place = event.name.split(' - ')[0].replace(/^(Superprestige|UCI Wereldbeker|X2O Trofee|Belgisch Kampioenschap|UCI Wereldkampioenschap) /, '');
+  const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return { name: event.name, place, id: race.id, date: race.date, category, winner: race.winner,
+    slug: `${race.date}-${slug}-elite-${category}` };
+}
+
 export async function pendingRaces(day, existing) {
   const { events } = JSON.parse(await readFile(path, 'utf8'));
   const earliest = new Date(Date.parse(day) - 7 * 86400000).toISOString().slice(0, 10);
   const pending = events.flatMap(event => ['women', 'men'].flatMap(category => {
     const race = event[category];
     if (!race || race.cancelled || race.date < earliest || race.date > day || race.date < '2026-12-23') return [];
-    const label = category === 'women' ? 'vrouwen' : 'mannen';
-    const place = event.name.split(' - ')[0].replace(/^(Superprestige|UCI Wereldbeker|X2O Trofee|Belgisch Kampioenschap|UCI Wereldkampioenschap) /, '');
-    const slug = place.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const reportSlug = `${race.date}-${slug}-elite-${label}`;
-    const report = existing.includes(reportSlug + '.mdoc');
-    return [{ name: event.name, place, id: race.id, date: race.date, category: label, winner: race.winner, report, slug: reportSlug }];
+    const info = reportInfo(event, category);
+    return [{ ...info, report: existing.includes(info.slug + '.mdoc') }];
   }));
   const races = [];
   for (const race of pending) {

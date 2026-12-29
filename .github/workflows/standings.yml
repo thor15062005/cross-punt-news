@@ -61,11 +61,14 @@ jobs:
         id: results
         if: ${{ !cancelled() && !inputs.check && (steps.calendar.outputs.race_day == 'true' || github.event.schedule == '32 * * * *') }}
         run: python scripts/update-calendar.py --results
-      - name: Publiceer bijgewerkte klassementen
-        if: ${{ !cancelled() && !inputs.check && (steps.update.outcome == 'success' || steps.update.outcome == 'failure' || steps.results.outcome == 'success') }}
+      - name: Controleer wedstrijdvideo’s
+        if: ${{ !cancelled() && !inputs.competition }}
+        run: node scripts/update-race-videos.mjs ${{ inputs.check && '--check' || '' }}
+      - name: Publiceer bijgewerkte klassementen en wedstrijdvideo’s
+        if: ${{ !cancelled() && !inputs.check }}
         run: |
-          git add -- content/standings.json content/calendar.json content/race-standings.json
+          git add -- content/standings.json content/calendar.json content/race-standings.json content/race-videos.json
           if git diff --cached --quiet; then exit 0; fi
           git diff --cached --check
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified cyclocross standings and winners'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified cyclocross standings, winners and videos'
           git push origin HEAD:main

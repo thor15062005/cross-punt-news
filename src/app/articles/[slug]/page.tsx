@@ -7,6 +7,9 @@ import React from 'react';
 import { getArticles, getArticleBySlug } from '@/lib/content';
 import { calendarRaces } from '@/lib/riders';
 import { reportSlug } from '@/lib/race-pages';
+import videos from '../../../../content/race-videos.json';
+
+const raceVideos: Record<string, { id: string; channel: string }> = videos;
 
 export const dynamicParams = false;
 
@@ -49,6 +52,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const event = article.category === 'Wedstrijdverslagen' && calendarRaces.find(race =>
     reportSlug(race, 'women') === slug || reportSlug(race, 'men') === slug
   );
+  const category = event && reportSlug(event, 'women') === slug ? 'women' : 'men';
+  const video = event && raceVideos[event[category].id];
 
   return (
     <SiteFrame>
@@ -69,6 +74,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {article.hero && <div className="article-hero"><ArticleImage article={article} priority /></div>}
 
           {Markdoc.renderers.react(Markdoc.transform(node), React)}
+          {video && /^[\w-]{11}$/.test(video.id) && (
+            <section className="race-video">
+              <h2>Wedstrijdbeelden</h2>
+              <iframe
+                title={`Wedstrijdbeelden van ${event.name} bij de ${category === 'women' ? 'vrouwen' : 'mannen'}`}
+                src={`https://www.youtube-nocookie.com/embed/${video.id}`}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+              />
+              <p>{video.channel} · <a href={`https://www.youtube.com/watch?v=${video.id}`}>Bekijk op YouTube</a></p>
+            </section>
+          )}
           {event && <Link className="primary-action" href={`/kalender/${event.women.id}`}>Bekijk de wedstrijdpagina →</Link>}
         </article>
       </main>
