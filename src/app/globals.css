@@ -184,6 +184,17 @@ img { display: block; max-width: 100%; }
 .article-hero { aspect-ratio: 1.65; margin-bottom: 20px; }
 .article-content p, .article-content li { font-size: 18px; line-height: 1.7; margin: 0 0 20px; overflow-wrap: anywhere; }
 .article-content p a { text-decoration: underline; text-underline-offset: 3px; }
+.article-content .article-rider {
+  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-color: #c28a00;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .17em;
+}
+.article-content .article-rider:hover, .article-content .article-rider:focus-visible {
+  background: var(--yellow);
+  color: var(--ink);
+}
 .article-content h2, .article-content h3 { font-size: 32px; margin: 30px 0 15px; }
 .article-hero + p:has(em) { font-size: 14px; color: var(--muted); }
 .race-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--ink); }

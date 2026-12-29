@@ -9,6 +9,7 @@ const tables: Record<string, { source: string; rows: Result[] }> = classificatio
 
 // Existing archive photographs and their original credits in the corresponding article.
 const photos: Record<string, { src: string; credit: string; focus?: string }> = {
+  'sven-nys': { src: 'veldritfeit-2026-12-25-sven-nys-maakte-van-de-koppenbergcross-zijn-priveterrein', credit: 'veldritfeit-2026-12-25-sven-nys-maakte-van-de-koppenbergcross-zijn-priveterrein' },
   'lucinda-brand': { src: 'lucinda-brand-troyes-2023', credit: '2026-12-23-loenhout-elite-vrouwen', focus: '50% 20%' },
   'manon-bakker': { src: 'veldritfeit-2026-12-28-uci-wereldbeker-vrouwen-manon-bakker-7', credit: 'veldritfeit-2026-12-28-uci-wereldbeker-vrouwen-manon-bakker-7', focus: '50% 12%' },
   'sara-casasola': { src: 'sara-casasola-troyes-2023', credit: '2026-12-20-koksijde-elite-vrouwen' },

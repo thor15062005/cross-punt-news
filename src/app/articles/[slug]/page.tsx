@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Markdoc from '@markdoc/markdoc';
 import React from 'react';
 import { getArticles, getArticleBySlug } from '@/lib/content';
+import { linkArticleRiders } from '@/lib/article-riders';
 import { calendarRaces } from '@/lib/riders';
 import { reportSlug } from '@/lib/race-pages';
 import videos from '../../../../content/race-videos.json';
@@ -50,6 +51,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   }
 
   const { node } = await article.content();
+  const linked = linkArticleRiders(article.title, Markdoc.transform(node));
   const event = article.category === 'Wedstrijdverslagen' && calendarRaces.find(race =>
     reportSlug(race, 'women') === slug || reportSlug(race, 'men') === slug
   );
@@ -64,7 +66,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <Link className="eyebrow" href={article.category === 'Wedstrijdverslagen' ? '/wedstrijdverslagen' : '/articles'}>
               {article.category}
             </Link>
-            <h1>{article.title}</h1>
+            <h1>{Markdoc.renderers.react(linked.title, React)}</h1>
             <div className="meta">
               <span>{article.author}</span>
               <span>{article.publishedAt}</span>
@@ -74,7 +76,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
           {article.hero && <div className="article-hero"><ArticleImage article={article} priority /></div>}
 
-          {Markdoc.renderers.react(Markdoc.transform(node), React)}
+          {Markdoc.renderers.react(linked.body, React)}
           {video && (
             <RaceVideo {...video} heading="Wedstrijdbeelden"
               title={`Wedstrijdbeelden van ${event.name} bij de ${category === 'women' ? 'vrouwen' : 'mannen'}`} />
