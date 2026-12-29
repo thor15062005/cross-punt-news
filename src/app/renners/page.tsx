@@ -9,13 +9,14 @@ export const metadata = {
   description: 'Zoek een veldrijder, bekijk de uitslagen en het palmares, vergelijk de klassementen en voorspel de winnaars.',
 };
 
-export default async function RidersPage() {
+export default async function RidersPage({ searchParams }: { searchParams: Promise<{ vergelijk?: string }> }) {
   await connection();
+  const { vergelijk } = await searchParams;
+  const selected = directory.find(rider => rider.slug === vergelijk);
   return (
     <SiteFrame>
       <main className="container page-shell">
-        <h1 className="page-title">Renners</h1>
-        <RiderTools directory={directory} initialTime={belgianTime(new Date())} />
+        <RiderTools directory={directory} selected={selected} initialTime={belgianTime(new Date())} />
       </main>
     </SiteFrame>
   );
