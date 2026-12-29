@@ -124,7 +124,7 @@ def cyclocross24_superprestige(season, category, race, round_number, total):
             'results': results, 'source': 'Cyclocross24'}
 
 
-def world_cup(text, category, dates, history=False):
+def world_cup(text, category, dates, history=False, top=()):
     if f'{category.title()} Elite' not in text or 'Individual Standings' not in text:
         raise ValueError('Wrong World Cup category')
     date = datetime.strptime(re.search(r'Report created \w+ (\d+ \w+ \d{4})', text)[1], '%d %b %Y').date().isoformat()
@@ -137,7 +137,17 @@ def world_cup(text, category, dates, history=False):
         rank, name, scores, total = match.groups()
         # The timing PDF overlays the same text several times.
         name = re.fullmatch(r'(.+?)\1*', name)[1].lstrip('* ')
-        name = rider_name(name)
+        if name.isupper():
+            # Some PDFs omit the first name. Match the organiser's full podium entry.
+            index = int(rank) - 1
+            if index >= len(top):
+                raise ValueError(f'Onvolledige naam in Wereldbekerklassement: {name}')
+            full_name, points_total = top[index]
+            if not full_name.upper().endswith(' ' + name) or total != points_total * 4:
+                raise ValueError(f'Afwijkende naam of punten voor {name}')
+            name = full_name
+        else:
+            name = rider_name(name)
         points = re.sub(r' \(\d+\)', '', scores).split()
         if len(points) != round_number or int(rank) != len(results) + 1:
             raise ValueError('Incomplete World Cup ranking')
@@ -290,8 +300,10 @@ def cyclocross24_x2o(season, category, fixtures, expected):
 
 
 def refresh(key, url, dates, season, saved):
-    parse = world_cup if key == 'uci-world-cup' else superprestige
-    data = {category: parse(text, category, dates) for category, text in pdf_standings(url, season)}
+    data = {}
+    for category, (text, _, top) in pdf_standings(url, season, include_links=True):
+        data[category] = (world_cup(text, category, dates, top=top) if key == 'uci-world-cup'
+                          else superprestige(text, category, dates))
     rankings = {}
     for category, (round_number, results) in data.items():
         print(f'{key} {category}: manche {round_number}, {len(results)} renners')
@@ -320,7 +332,8 @@ def news_sources(today):
         dates = [event['women']['date'] for event in fixtures]
         try:
             for category, (text, pdf, top) in pdf_standings(url, snapshot['season'], include_links=True):
-                number, riders = parse(text, category, dates, history=True)
+                number, riders = (world_cup(text, category, dates, history=True, top=top)
+                                  if key == 'uci-world-cup' else parse(text, category, dates, history=True))
                 if len(top) != 3 or top != [(r['name'], r['value']) for r in riders[:3]]:
                     print(f'{key} {category}: klassement en PDF verschillen', file=sys.stderr)
                     continue
