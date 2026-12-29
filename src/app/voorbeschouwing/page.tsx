@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
 import SiteFrame from '@/components/site-frame';
+import RaceVideo from '@/components/race-video';
+import { previousEditions } from '@/lib/preview-videos';
 import { previewSchedule, type Preview } from '@/lib/previews';
 import { racePage } from '@/lib/race-pages';
 
@@ -27,6 +29,10 @@ function PreviewArticle({ preview }: { preview: Preview }) {
   const { entry, ranking, timed } = preview;
   const leader = ranking?.results[0];
   const second = ranking?.results[1];
+  const event = racePage(String(entry.id));
+  const previous = event && previousEditions[event.women.id];
+  const videoId = previous?.[preview.category];
+  const place = previous?.place ?? preview.name;
   return (
     <article className="article-content">
       <div className="article-header">
@@ -37,6 +43,11 @@ function PreviewArticle({ preview }: { preview: Preview }) {
       </div>
       <p>{preview.lead}</p>
       <p>{preview.angle}</p>
+      {previous && videoId && (
+        <RaceVideo id={videoId} channel={previous.channel}
+          heading={`Vorige editie · ${previous.place ? previous.place + ' ' : ''}${previous.year}`}
+          title={`Vorige editie van ${place} bij de ${preview.category === 'women' ? 'vrouwen' : 'mannen'} in ${previous.year}`} />
+      )}
       {ranking && leader && second && (
         <>
           <h2>De stand na {formatDate(ranking.date)}</h2>
@@ -51,7 +62,7 @@ function PreviewArticle({ preview }: { preview: Preview }) {
       <p className="preview-links">
         <a href={preview.source}>Wedstrijdinfo</a>
         {entry.source && <a href={entry.source}>Deelnemerslijst</a>}
-        <Link href={`/kalender/${racePage(String(entry.id))?.women.id}`}>Wedstrijdpagina</Link>
+        {event && <Link href={`/kalender/${event.women.id}`}>Wedstrijdpagina</Link>}
       </p>
     </article>
   );

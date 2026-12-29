@@ -184,7 +184,7 @@ img { display: block; max-width: 100%; }
 .article-content h2, .article-content h3 { font-size: 32px; margin: 30px 0 15px; }
 .article-hero + p:has(em) { font-size: 14px; color: var(--muted); }
 .race-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--ink); }
-.article-content .race-video p { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+.article-content .race-video p { margin: 8px 0 20px; font-size: 15px; color: var(--muted); }
 .primary-action { display: inline-block; padding: 12px 18px; background: var(--yellow); margin-top: 20px; }
 .footer-inner { justify-content: space-between; padding-block: 30px; font-size: 14px; }
 

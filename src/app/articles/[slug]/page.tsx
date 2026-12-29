@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SiteFrame from '@/components/site-frame';
 import { ArticleImage } from '@/components/article-card';
+import RaceVideo from '@/components/race-video';
 import type { Metadata } from 'next';
 import Markdoc from '@markdoc/markdoc';
 import React from 'react';
@@ -74,19 +75,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {article.hero && <div className="article-hero"><ArticleImage article={article} priority /></div>}
 
           {Markdoc.renderers.react(Markdoc.transform(node), React)}
-          {video && /^[\w-]{11}$/.test(video.id) && (
-            <section className="race-video">
-              <h2>Wedstrijdbeelden</h2>
-              <iframe
-                title={`Wedstrijdbeelden van ${event.name} bij de ${category === 'women' ? 'vrouwen' : 'mannen'}`}
-                src={`https://www.youtube-nocookie.com/embed/${video.id}`}
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="encrypted-media; picture-in-picture; fullscreen"
-                allowFullScreen
-              />
-              <p>{video.channel} · <a href={`https://www.youtube.com/watch?v=${video.id}`}>Bekijk op YouTube</a></p>
-            </section>
+          {video && (
+            <RaceVideo {...video} heading="Wedstrijdbeelden"
+              title={`Wedstrijdbeelden van ${event.name} bij de ${category === 'women' ? 'vrouwen' : 'mannen'}`} />
           )}
           {event && <Link className="primary-action" href={`/kalender/${event.women.id}`}>Bekijk de wedstrijdpagina →</Link>}
         </article>
