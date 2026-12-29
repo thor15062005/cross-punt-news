@@ -78,13 +78,22 @@ async function raceSources(day, existing) {
 
 export async function watchRaces(day, existing, wait = delay) {
   const sources = await raceSources(day, existing);
-  if (!sources.races.length) return [];
-  // Keep the publication lock free while waiting for the first official result.
-  for (let attempt = 0; attempt <= 12; attempt++) {
+  if (!sources.races.length) {
+    console.log('Geen openstaande wedstrijdverslagen.');
+    return [];
+  }
+  // A missed half-hourly run leaves a one-hour gap. Keep polling across that gap.
+  const interval = 180_000;
+  const deadline = Date.now() + 66 * 60_000;
+  for (;;) {
     const results = await checkResults(sources);
-    if (results.length || attempt === 12 || sources.races.every(race => race.report && race.winner)) return results;
+    if (results.length || Date.now() + interval > deadline) return results;
+    const [today, time] = clock.format(deadline).split(' ');
+    const waiting = sources.races.some(race => !race.report && race.date === day &&
+      (today > day || seconds(race.start + ':00') + 1200 <= seconds(time)));
+    if (!waiting) return [];
     console.log('Nog geen officiële uitslag na de finish. Nieuwe controle over drie minuten.');
-    await wait(180_000);
+    await wait(interval);
   }
 }
 

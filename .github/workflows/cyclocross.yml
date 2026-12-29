@@ -18,6 +18,10 @@ on:
       timezone: Europe/Brussels
     - cron: '17,47 12-23 * * *'
       timezone: Europe/Brussels
+  workflow_run:
+    workflows: ['Werk veldritklassementen bij', 'Werk deelnemerslijsten bij']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       edition:
@@ -44,15 +48,21 @@ permissions:
   contents: read
 
 env:
-  EDITION: ${{ inputs.edition || (github.event.schedule == '17,47 12-23 * * *' && 'races' || 'daily') }}
+  EDITION: ${{ inputs.edition || ((github.event_name == 'workflow_run' || github.event.schedule == '17,47 12-23 * * *') && 'races' || 'daily') }}
 
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CYCLOCROSS_CLOUD_ENABLED == 'true')
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.CYCLOCROSS_CLOUD_ENABLED == 'true') &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_repository.full_name == github.repository &&
+         github.event.workflow_run.head_branch == 'main' &&
+         (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 85
     concurrency:
-      group: cyclocross-prepare-${{ inputs.edition || (github.event.schedule == '17,47 12-23 * * *' && 'races' || 'daily') }}
+      group: cyclocross-prepare-${{ inputs.edition || ((github.event_name == 'workflow_run' || github.event.schedule == '17,47 12-23 * * *') && 'races' || 'daily') }}
       cancel-in-progress: false
     outputs:
       prepared: ${{ steps.prepare.outputs.prepared }}
@@ -138,7 +148,10 @@ jobs:
           trap 'kill "$server"' EXIT
           node scripts/check-cyclocross-live.mjs
       - name: Publiceer via GitHub
-        if: github.event_name == 'schedule' || (inputs.publish && inputs.preview_day == '')
+        if: >-
+          github.event_name == 'schedule' ||
+          (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'schedule') ||
+          (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.preview_day == '')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

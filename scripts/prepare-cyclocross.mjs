@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, writeFile, appendFile } from 'node:fs/promises';
 import { dailyStories } from './daily-stories.mjs';
 import { publishedPhotos } from './article-photos.mjs';
-import { belgianDay, dailyCeiling, dailyCount, dailyTarget, isRaceDay } from './daily-articles.mjs';
+import { belgianDay, dailyCeiling, dailyCount, dailyTarget } from './daily-articles.mjs';
 import { verifiedRaces, watchRaces } from './verified-races.mjs';
 import { raceStory } from './race-story.mjs';
 
@@ -19,11 +19,6 @@ if (!['daily', 'races'].includes(edition)) throw new Error('Onbekende rubriek.')
 if (process.env.PREVIEW_DAY && (edition !== 'daily' || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
   throw new Error('Ongeldige testdatum voor dagartikels.');
 }
-if (edition === 'races' && process.env.GITHUB_EVENT_NAME === 'schedule' && !await isRaceDay(day)) {
-  console.log(`Geen veldrit op ${day} volgens de kalender.`);
-  process.exit(0);
-}
-
 const existing = (await readdir('content/articles')).filter((name) => name.endsWith('.mdoc'));
 const count = dailyCount(existing, day);
 const target = edition === 'daily' ? await dailyTarget(day) : 0;
@@ -167,7 +162,7 @@ async function writeArticle(slug, article, sources, reuse = false) {
 }
 
 if (edition === 'races') {
-  const races = process.env.GITHUB_EVENT_NAME === 'schedule'
+  const races = ['schedule', 'workflow_run'].includes(process.env.GITHUB_EVENT_NAME)
     ? await watchRaces(day, existing)
     : await verifiedRaces(day, existing);
   for (const race of races.slice(0, 4)) {
