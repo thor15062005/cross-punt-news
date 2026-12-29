@@ -473,7 +473,7 @@ img { display: block; max-width: 100%; }
 }
 .rider-switch button[aria-pressed="true"], .prediction-form button:enabled { background: var(--yellow); }
 .rider-select { display: grid; gap: 8px; font-size: 15px; font-weight: bold; }
-.rider-select select {
+.rider-select select, .rider-select input {
   width: 100%;
   min-width: 0;
   padding: 12px;
@@ -483,6 +483,55 @@ img { display: block; max-width: 100%; }
   font: 16px Arial, sans-serif;
 }
 .comparison-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 24px; }
+.rider-directory { margin-bottom: 48px; }
+.rider-directory .rider-select { max-width: 560px; margin-bottom: 16px; }
+.rider-directory p { color: var(--muted); font-size: 15px; }
+.rider-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.rider-list a, .rider-more {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  background: #f3f5f7;
+  border: 0;
+  color: var(--ink);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.rider-more { margin-top: 12px; background: var(--yellow); }
+.rider-list a:hover, .rider-profile .comparison-card:hover { background: var(--yellow); }
+.rider-link, .profile-results a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rider-pair .rider-link { display: inline-block; margin-top: 10px; }
+.rider-profile nav { display: flex; gap: 24px; margin-top: 20px; }
+.rider-profile .rider-link { display: inline-block; margin-top: 20px; }
+.profile-results { padding: 0; margin: 14px 0 0; list-style: none; }
+.profile-results li {
+  display: grid;
+  grid-template-columns: minmax(42px, auto) 1fr auto;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 14px 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.profile-results time, .profile-results li > a { color: var(--muted); font-size: 14px; }
+.profile-results time { display: block; }
+.profile-results div a { font-weight: bold; }
+.profile-results strong { font-family: var(--headline); font-size: 22px; }
+.profile-results li > a { white-space: nowrap; }
+.profile-results .profile-status { font: bold 14px Arial, sans-serif; max-width: 105px; }
+.points-guide .profile-results { margin: 0; }
+@media (max-width: 600px) {
+  .profile-results li { gap: 10px; padding-inline: 6px; }
+  .profile-results strong { max-width: 72px; font-size: 18px; }
+  .rider-directory .rider-switch button { padding: 12px; }
+}
 .comparison-card, .prediction-card {
   background: #f3f5f7;
   border-top: 4px solid var(--ink);

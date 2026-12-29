@@ -2,10 +2,11 @@ import { connection } from 'next/server';
 import SiteFrame from '@/components/site-frame';
 import RiderTools from '@/components/rider-tools';
 import { belgianTime } from '@/lib/riders';
+import { directory } from '@/lib/rider-profiles';
 
 export const metadata = {
-  title: 'Renners vergelijken en voorspellen | Cross Punt',
-  description: 'Vergelijk veldrijders in drie klassementen en voorspel de winnaars bij de vrouwen en mannen.',
+  title: 'Renners en rensters | Cross Punt',
+  description: 'Zoek een veldrijder, bekijk de uitslagen en het palmares, vergelijk de klassementen en voorspel de winnaars.',
 };
 
 export default async function RidersPage() {
@@ -13,8 +14,8 @@ export default async function RidersPage() {
   return (
     <SiteFrame>
       <main className="container page-shell">
-        <h1 className="page-title">Renners vergelijken</h1>
-        <RiderTools initialTime={belgianTime(new Date())} />
+        <h1 className="page-title">Renners</h1>
+        <RiderTools directory={directory} initialTime={belgianTime(new Date())} />
       </main>
     </SiteFrame>
   );

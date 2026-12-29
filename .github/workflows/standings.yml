@@ -49,10 +49,12 @@ jobs:
             ['women', 'men'].some(key => !event[key].cancelled && event[key].date <= day && event[key].date > x2o[key].date));
           const raceDay = await isRaceDay(day) || pending;
           console.log(`${day}: wedstrijddag = ${raceDay}`);
-          await appendFile(process.env.GITHUB_OUTPUT, `race_day=${raceDay}\n`);
+          const yesterday = new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
+          const retry = !raceDay && await isRaceDay(yesterday);
+          await appendFile(process.env.GITHUB_OUTPUT, `race_day=${raceDay}\nretry=${retry}\n`);
           JS
       - run: python -m pip install --disable-pip-version-check pypdf==7.4.2
-        if: github.event_name == 'workflow_dispatch' || steps.calendar.outputs.race_day == 'true'
+        if: github.event_name == 'workflow_dispatch' || steps.calendar.outputs.race_day == 'true' || steps.calendar.outputs.retry == 'true'
       - name: Controleer de officiële tussenstanden
         if: github.event_name == 'workflow_dispatch' || steps.calendar.outputs.race_day == 'true'
         id: update
@@ -61,13 +63,16 @@ jobs:
         id: results
         if: ${{ !cancelled() && !inputs.check && (steps.calendar.outputs.race_day == 'true' || github.event.schedule == '32 * * * *') }}
         run: python scripts/update-calendar.py --results
+      - name: Werk de uitslagen van de renners bij
+        if: ${{ !cancelled() && (!inputs.competition || inputs.competition == 'all') && (steps.calendar.outputs.race_day == 'true' || github.event_name == 'workflow_dispatch' || steps.calendar.outputs.retry == 'true') }}
+        run: python scripts/update-rider-results.py ${{ inputs.check && '--check' || '' }}
       - name: Controleer wedstrijdvideo’s
         if: ${{ !cancelled() && (!inputs.competition || inputs.competition == 'all') }}
         run: node scripts/update-race-videos.mjs ${{ inputs.check && '--check' || '' }}
       - name: Publiceer bijgewerkte klassementen en wedstrijdvideo’s
         if: ${{ !cancelled() && !inputs.check }}
         run: |
-          git add -- content/standings.json content/calendar.json content/race-standings.json content/race-videos.json
+          git add -- content/standings.json content/calendar.json content/race-standings.json content/race-videos.json content/rider-results.json
           if git diff --cached --quiet; then exit 0; fi
           git diff --cached --check
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update verified cyclocross standings, winners and videos'

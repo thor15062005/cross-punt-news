@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { riderSlug } from '@/lib/riders';
 import { standings, source, type Category, type Competition, type Ranking } from '@/lib/standings';
 
 const dateFormat = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -96,7 +97,7 @@ function RankingTable({ competition, category, ranking, showRound }: {
           {ranking.results.map(({ name, value }, i) => (
             <tr key={i}>
               <td>{i + 1}</td>
-              <th scope="row">{name}</th>
+              <th scope="row"><Link className="rider-link" href={`/renners/${riderSlug(name)}`} prefetch={false}>{name}</Link></th>
               <td>{competition.timed && i > 0 && '+'}{value}</td>
             </tr>
           ))}

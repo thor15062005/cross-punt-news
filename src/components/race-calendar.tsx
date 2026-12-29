@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import calendar from '../../content/calendar.json';
-import { belgianTime, calendarRaces } from '@/lib/riders';
+import { belgianTime, calendarRaces, riderSlug } from '@/lib/riders';
 
 type Race = { id: number; date: string; winner?: string; cancelled?: boolean };
 type Event = { name: string; country: string; class: string; women?: Race; men?: Race };
@@ -23,7 +23,7 @@ function RaceResult({ race, showDate }: { race?: Race; showDate: boolean }) {
     <>
       {showDate && <time dateTime={race.date}>{dates.format(new Date(race.date))}</time>}
       {race.winner ? (
-        <a href={`https://cyclocross24.com/nl/race/${race.id}/`}>{race.winner}</a>
+        <Link prefetch={false} href={`/renners/${riderSlug(race.winner)}`}>{race.winner}</Link>
       ) : (
         <span className="race-status">{race.cancelled ? 'Afgelast' : 'Nog geen uitslag'}</span>
       )}

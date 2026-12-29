@@ -2212,11 +2212,13 @@
       "class": "CDM",
       "women": {
         "date": "2026-12-29",
-        "id": 18706
+        "id": 18706,
+        "winner": "Zoe Backstedt"
       },
       "men": {
         "date": "2026-12-29",
-        "id": 18705
+        "id": 18705,
+        "winner": "Tibor Del Grosso"
       }
     },
     {

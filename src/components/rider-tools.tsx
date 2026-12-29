@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import type { directory as profiles } from '@/lib/rider-profiles';
 import { standings, type Category } from '@/lib/standings';
-import { belgianTime, categories, compare, isOpen, races, riderKey, riders, type Race } from '@/lib/riders';
+import { belgianTime, categories, compare, isOpen, races, riderKey, riderSlug, type Race } from '@/lib/riders';
 
-const names = { women: riders('women'), men: riders('men') };
+type Directory = typeof profiles;
 const dateFormat = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const formatDate = (date: string) => dateFormat.format(new Date(date));
 const storageKey = 'cross-punt:predictions:v1';
@@ -29,15 +31,22 @@ function RiderSelect({ label, options, value, exclude, onChange }: {
   );
 }
 
-function Comparison({ category }: { category: Category }) {
+function Comparison({ category, directory }: { category: Category; directory: Directory }) {
+  const names = directory.filter(rider => rider.category === category).map(rider => rider.name);
   const leaders = standings[0][category].results;
-  const [first, setFirst] = useState(leaders[0].name);
-  const [second, setSecond] = useState(leaders[1].name);
+  const [first, setFirst] = useState(() => names.find(name => riderKey(name) === riderKey(leaders[0].name)) ?? leaders[0].name);
+  const [second, setSecond] = useState(() => names.find(name => riderKey(name) === riderKey(leaders[1].name)) ?? leaders[1].name);
   return (
     <>
       <div className="rider-pair">
-        <RiderSelect label="Eerste renner" options={names[category]} value={first} exclude={second} onChange={setFirst} />
-        <RiderSelect label="Tweede renner" options={names[category]} value={second} exclude={first} onChange={setSecond} />
+        <div>
+          <RiderSelect label="Eerste renner" options={names} value={first} exclude={second} onChange={setFirst} />
+          <Link className="rider-link" href={`/renners/${riderSlug(first)}`}>Profiel van {first} →</Link>
+        </div>
+        <div>
+          <RiderSelect label="Tweede renner" options={names} value={second} exclude={first} onChange={setSecond} />
+          <Link className="rider-link" href={`/renners/${riderSlug(second)}`}>Profiel van {second} →</Link>
+        </div>
       </div>
       <div className="comparison-grid" aria-live="polite">
         {standings.map(series => {
@@ -122,10 +131,52 @@ function Prediction({ race, category, now, saved, save, detail }: {
   );
 }
 
-export default function RiderTools({ initialTime }: { initialTime: string }) {
+function RiderDirectory({ directory }: { directory: Directory }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category | 'all'>('all');
+  const [limit, setLimit] = useState(12);
+  const filter = riderKey(query);
+  const matches = directory.filter(rider =>
+    (category === 'all' || category === rider.category) && riderKey(rider.name).includes(filter)
+  );
+  return (
+    <section className="rider-directory">
+      <label className="rider-select">
+        Zoek een renner of renster
+        <input type="search" value={query} placeholder="Naam" onChange={event => {
+          setQuery(event.target.value);
+          setLimit(12);
+        }} />
+      </label>
+      <div className="rider-switch" role="group" aria-label="Profielen filteren">
+        {(['all', 'women', 'men'] as const).map(key => (
+          <button key={key} type="button" aria-pressed={category === key} onClick={() => {
+            setCategory(key);
+            setLimit(12);
+          }}>{key === 'all' ? 'Alle' : categories[key]}</button>
+        ))}
+      </div>
+      <p role="status">{matches.length ? `${matches.length} ${matches.length === 1 ? 'profiel' : 'profielen'}` : 'Geen renners gevonden'}</p>
+      <div className="rider-list">
+        {matches.slice(0, limit).map(rider => (
+          <Link key={rider.slug} prefetch={false} href={`/renners/${rider.slug}`}>
+            {rider.name}<span aria-hidden="true">→</span>
+          </Link>
+        ))}
+      </div>
+      {matches.length > limit && <button type="button" className="rider-more" onClick={() => setLimit(limit + 24)}>
+        Meer renners
+      </button>}
+    </section>
+  );
+}
+
+export default function RiderTools({ initialTime, directory }: { initialTime: string; directory: Directory }) {
   const [category, setCategory] = useState<Category>('women');
   return (
     <>
+      <RiderDirectory directory={directory} />
+      <div className="section-header"><h2>Renners vergelijken</h2></div>
       <div className="rider-switch" role="group" aria-label="Categorie">
         {(['women', 'men'] as const).map(key => (
           <button key={key} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>
@@ -133,7 +184,7 @@ export default function RiderTools({ initialTime }: { initialTime: string }) {
           </button>
         ))}
       </div>
-      <Comparison key={category} category={category} />
+      <Comparison key={category} category={category} directory={directory} />
       <RacePredictions initialTime={initialTime} />
     </>
   );

@@ -6,8 +6,21 @@ import { standings, type Category, type Ranking } from './standings';
 
 export const categories = { women: 'Vrouwen', men: 'Mannen' } as const;
 
+const aliases: Record<string, string> = {
+  'ceylin-alvarado': 'ceylin-del-carmen-alvarado',
+  'felipe-orts-lloret': 'felipe-orts',
+  'blanka-vas': 'kata-blanka-vas',
+  'lizzy-gunsalus': 'elizabeth-gunsalus',
+};
+
+export function riderSlug(name: string) {
+  const slug = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return aliases[slug] ?? slug;
+}
+
 export function riderKey(name: string) {
-  return name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return riderSlug(name).replaceAll('-', '');
 }
 
 export function riders(category: Category) {
