@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const navigation = [
   { href: '/', label: 'Home' },
@@ -20,16 +20,35 @@ type SearchEntry = { slug: string; title: string; category: string };
 
 export default function SiteHeader({ entries }: { entries: SearchEntry[] }) {
   const pathname = usePathname();
+  const header = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty('--header-height', `${element.offsetHeight}px`);
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target) {
+        const top = target.getBoundingClientRect().top;
+        if (top >= 0 && top < element.offsetHeight) target.scrollIntoView();
+      }
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--header-height');
+    };
+  }, []);
   const term = query.trim().toLowerCase();
   const matches = term
     ? entries.filter(({ title, category }) => `${title} ${category}`.toLowerCase().includes(term))
     : entries.slice(0, 5);
 
   return (
-    <header id="site-header" className="site-header" tabIndex={-1}>
+    <header ref={header} id="site-header" className="site-header" tabIndex={-1}>
       <div className="container site-header-inner">
         <Link href="/" className="brand" aria-label="Cross Punt home">
           <img src="/brand/logo.svg" alt="Cross Punt" width="180" height="63" />
