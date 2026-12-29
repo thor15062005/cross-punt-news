@@ -62,7 +62,7 @@ jobs:
         if: ${{ !cancelled() && !inputs.check && (steps.calendar.outputs.race_day == 'true' || github.event.schedule == '32 * * * *') }}
         run: python scripts/update-calendar.py --results
       - name: Controleer wedstrijdvideo’s
-        if: ${{ !cancelled() && !inputs.competition }}
+        if: ${{ !cancelled() && (!inputs.competition || inputs.competition == 'all') }}
         run: node scripts/update-race-videos.mjs ${{ inputs.check && '--check' || '' }}
       - name: Publiceer bijgewerkte klassementen en wedstrijdvideo’s
         if: ${{ !cancelled() && !inputs.check }}
