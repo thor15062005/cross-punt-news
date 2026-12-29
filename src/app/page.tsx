@@ -5,7 +5,9 @@ import ArticleCard, { ArticleDate, ArticleImage } from '@/components/article-car
 import { CalendarPreview, RaceLinks } from '@/components/race-calendar';
 import { StandingsPreview } from '@/components/standings';
 import SiteFrame from '@/components/site-frame';
+import RiderPhoto from '@/components/rider-photo';
 import { getArticles, getRaceReports } from '@/lib/content';
+import { directory, riderProfile } from '@/lib/rider-profiles';
 
 const previewDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
@@ -31,6 +33,16 @@ export default async function HomePage() {
       <main className="container home">
         <h1 className="visually-hidden">Cross Punt | Veldritnieuws</h1>
         <RaceLinks now={now} />
+        <Link className="home-profiles" href="/renners">
+          <div className="home-profile-photos" aria-hidden="true">
+            {['lucinda-brand', 'wout-van-aert'].map(slug => {
+              const rider = riderProfile(slug);
+              return rider && <div key={slug} className="rider-thumbnail"><RiderPhoto rider={rider} /></div>;
+            })}
+          </div>
+          <h2>Uitslagen en palmares van renners</h2>
+          <span>Bekijk {directory.length} profielen <span aria-hidden="true">→</span></span>
+        </Link>
         {latest && (
           <section className="home-preview" aria-labelledby="preview-title">
             <div className="home-preview-header">
@@ -79,7 +91,7 @@ export default async function HomePage() {
             <h2>Veldritquiz</h2>
             <span>Speel de quiz <span aria-hidden="true">→</span></span>
           </Link>
-          <Link className="quiz-link" href="/renners">
+          <Link className="quiz-link" href="/renners#vergelijken">
             <h2>Renners</h2>
             <span>Vergelijk en voorspel <span aria-hidden="true">→</span></span>
           </Link>
