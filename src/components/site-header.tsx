@@ -21,9 +21,35 @@ type SearchEntry = { slug: string; title: string; category: string };
 export default function SiteHeader({ entries }: { entries: SearchEntry[] }) {
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    const outside = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) close();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        close();
+        menuButton.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 801px)');
+    desktop.addEventListener('change', close);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [menuOpen]);
   useEffect(() => {
     const element = header.current;
     if (!element) return;
@@ -50,18 +76,24 @@ export default function SiteHeader({ entries }: { entries: SearchEntry[] }) {
   return (
     <header ref={header} id="site-header" className="site-header" tabIndex={-1}>
       <div className="container site-header-inner">
-        <Link href="/" className="brand" aria-label="Cross Punt home">
+        <Link href="/" className="brand" aria-label="Cross Punt home" onClick={() => setMenuOpen(false)}>
           <img src="/brand/logo.svg" alt="Cross Punt" width="180" height="63" />
         </Link>
-        <nav className="site-nav" aria-label="Hoofdnavigatie">
+        <button ref={menuButton} type="button" className="menu-button" aria-expanded={menuOpen}
+          aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
+          <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span> Menu
+        </button>
+        <nav id="main-nav" className="site-nav" aria-label="Hoofdnavigatie">
           {navigation.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={pathname === href || (href === '/kalender' && pathname.startsWith('/kalender/')) ? 'page' : undefined}>
+            <Link key={href} href={href} onClick={() => setMenuOpen(false)}
+              aria-current={pathname === href || (href === '/kalender' && pathname.startsWith('/kalender/')) ? 'page' : undefined}>
               {label}
             </Link>
           ))}
-          {process.env.NODE_ENV === 'development' && <Link href="/keystatic">Keystatic</Link>}
+          {process.env.NODE_ENV === 'development' && <Link href="/keystatic" onClick={() => setMenuOpen(false)}>Keystatic</Link>}
         </nav>
-        <button className="search-button" type="button" onClick={() => {
+        <button className="search-button" type="button" aria-label="Zoeken" onClick={() => {
+          setMenuOpen(false);
           setQuery('');
           dialog.current?.showModal();
           input.current?.focus();
