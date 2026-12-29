@@ -19,6 +19,11 @@ function seconds(time) {
   return time.split(':').reduce((value, part) => value * 60 + Number(part), 0);
 }
 
+function sameWinner(calendarName, officialName) {
+  const normalize = name => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return !calendarName || normalize(calendarName) === normalize(officialName);
+}
+
 export function afterFinish(date, start, duration, timestamp, now = Date.now()) {
   if (!start || start === '00:00' || !Number.isFinite(timestamp) || timestamp > now) return false;
   const [day, time] = clock.format(timestamp).split(' ');
@@ -98,7 +103,7 @@ async function checkResults({ season, races: pending }) {
       const [date, time] = clock.format(result.timestamp).split(' ');
       if (result.timestamp > Date.now() || date < race.date ||
           (date === race.date && seconds(time) <= seconds(race.start + ':00') + seconds(first.time))) continue;
-      if (race.winner && race.winner.toLowerCase() !== first.name.toLowerCase()) continue;
+      if (!sameWinner(race.winner, first.name)) continue;
       const gap = rider => seconds(rider.time) - seconds(first.time);
       const difference = rider => gap(rider) === 0 ? 'in dezelfde tijd' : `op ${gap(rider)} seconden`;
       const championship = race.name.startsWith('Belgisch') ? 'het BK' : 'het WK';
@@ -137,7 +142,7 @@ async function checkResults({ season, races: pending }) {
             Math.abs(modified - result.timestamp) > 1000 ||
             !afterFinish(race.date, start, result.first.time, modified)) continue;
         const { first, second, third, gaps, place } = result;
-        if (race.winner && race.winner.toLowerCase() !== first.name.toLowerCase()) continue;
+        if (!sameWinner(race.winner, first.name)) continue;
         verified.push({ ...race, winner: first.name, pdf: result.pdf, source,
           podium: [first, second, third], gaps: gaps.map(seconds),
           title: `${first.name} wint in ${place} bij de ${race.category}`,
