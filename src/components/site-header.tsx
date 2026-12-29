@@ -29,7 +29,7 @@ export default function SiteHeader({ entries }: { entries: SearchEntry[] }) {
     : entries.slice(0, 5);
 
   return (
-    <header className="site-header">
+    <header id="site-header" className="site-header" tabIndex={-1}>
       <div className="container site-header-inner">
         <Link href="/" className="brand" aria-label="Cross Punt home">
           <img src="/brand/logo.svg" alt="Cross Punt" width="180" height="63" />

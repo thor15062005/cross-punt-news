@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { getArticles } from '@/lib/content';
 import SiteHeader from './site-header';
+import BackToTop from './back-to-top';
 
 type Articles = Awaited<ReturnType<typeof getArticles>>;
 
@@ -20,6 +21,7 @@ export default async function SiteFrame({ children, articles }: { children: Reac
           </div>
         </div>
       </footer>
+      <BackToTop />
     </>
   );
 }
