@@ -358,5 +358,65 @@
         "change": 0
       }
     ]
+  },
+  "18706": {
+    "round": 8,
+    "leaders": [
+      {
+        "name": "Sara Casasola",
+        "value": "265",
+        "change": 0
+      },
+      {
+        "name": "Lucinda Brand",
+        "value": "212",
+        "change": 0
+      },
+      {
+        "name": "Zoe Backstedt",
+        "value": "176",
+        "change": 2
+      },
+      {
+        "name": "Manon Bakker",
+        "value": "164",
+        "change": -1
+      },
+      {
+        "name": "Ceylin del Carmen Alvarado",
+        "value": "158",
+        "change": null
+      }
+    ]
+  },
+  "18705": {
+    "round": 8,
+    "leaders": [
+      {
+        "name": "Tibor Del Grosso",
+        "value": "203",
+        "change": 1
+      },
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "199",
+        "change": -1
+      },
+      {
+        "name": "Joran Wyseure",
+        "value": "167",
+        "change": 0
+      },
+      {
+        "name": "Jente Michels",
+        "value": "156",
+        "change": 0
+      },
+      {
+        "name": "Cameron Mason",
+        "value": "148",
+        "change": 0
+      }
+    ]
   }
 }
