@@ -471,29 +471,33 @@
     },
     "superprestige": {
       "women": {
-        "round": 6,
+        "round": 7,
         "total": 8,
-        "date": "2026-12-25",
+        "date": "2026-12-30",
         "results": [
           {
             "name": "Aniek van Alphen",
-            "value": "80"
+            "value": "93"
           },
           {
             "name": "Inge van der Heijden",
-            "value": "74"
+            "value": "86"
           },
           {
             "name": "Denise Betsema",
-            "value": "69"
+            "value": "80"
           },
           {
             "name": "Amandine Fouquenet",
-            "value": "54"
+            "value": "57"
           },
           {
             "name": "Hélène Clauzel",
-            "value": "48"
+            "value": "56"
+          },
+          {
+            "name": "Lucinda Brand",
+            "value": "45"
           },
           {
             "name": "Julie Brouwers",
@@ -508,35 +512,31 @@
             "value": "33"
           },
           {
-            "name": "Lucinda Brand",
-            "value": "30"
+            "name": "Rebecca Gariboldi",
+            "value": "32"
+          },
+          {
+            "name": "Kristyna Zemanova",
+            "value": "28"
+          },
+          {
+            "name": "Puck Pieterse",
+            "value": "28"
           },
           {
             "name": "Sara Casasola",
             "value": "27"
           },
           {
-            "name": "Rebecca Gariboldi",
-            "value": "23"
-          },
-          {
             "name": "Marie Schreiber",
             "value": "23"
-          },
-          {
-            "name": "Kristyna Zemanová",
-            "value": "18"
-          },
-          {
-            "name": "Puck Pieterse",
-            "value": "14"
           },
           {
             "name": "Anniek Mos",
             "value": "13"
           },
           {
-            "name": "Blanka Kata Vas",
+            "name": "Kata Blanka Vas",
             "value": "13"
           },
           {
@@ -544,16 +544,24 @@
             "value": "12"
           },
           {
-            "name": "Fleur Moors",
-            "value": "10"
+            "name": "Larissa Hartog",
+            "value": "12"
           },
           {
             "name": "Fem van Empel",
             "value": "10"
           },
           {
-            "name": "Ceylin Del Carmen Alvarado",
+            "name": "Fleur Moors",
+            "value": "10"
+          },
+          {
+            "name": "Ceylin del Carmen Alvarado",
             "value": "8"
+          },
+          {
+            "name": "Oda Laforce",
+            "value": "7"
           },
           {
             "name": "Xan Crees",
@@ -564,23 +572,23 @@
             "value": "7"
           },
           {
-            "name": "Oda Laforce",
+            "name": "Lauren Molengraaf",
             "value": "7"
           },
           {
-            "name": "Grace Inglis",
-            "value": "6"
+            "name": "Elizabeth Gunsalus",
+            "value": "7"
           },
           {
             "name": "Annemarie Worst",
             "value": "6"
           },
           {
-            "name": "Larissa Hartog",
+            "name": "Grace Inglis",
             "value": "6"
           },
           {
-            "name": "Lauren Molengraaf",
+            "name": "Puck Langenbarg",
             "value": "5"
           },
           {
@@ -588,27 +596,23 @@
             "value": "5"
           },
           {
-            "name": "Puck Langenbarg",
+            "name": "Giorgia Pellizotti",
             "value": "5"
-          },
-          {
-            "name": "Roxanne Porlier",
-            "value": "4"
           },
           {
             "name": "Mia Aseltine",
             "value": "4"
           },
           {
-            "name": "Kiona Crabbé",
-            "value": "3"
+            "name": "Roxanne Porlier",
+            "value": "4"
+          },
+          {
+            "name": "Rebekka Estermann",
+            "value": "4"
           },
           {
             "name": "Sanne Laurijssen",
-            "value": "3"
-          },
-          {
-            "name": "Perrine Clauzel",
             "value": "3"
           },
           {
@@ -616,15 +620,23 @@
             "value": "3"
           },
           {
+            "name": "Kiona Crabbé",
+            "value": "3"
+          },
+          {
+            "name": "Perrine Clauzel",
+            "value": "3"
+          },
+          {
             "name": "Carlotta Borello",
             "value": "3"
           },
           {
-            "name": "Anna Kay",
-            "value": "2"
+            "name": "Kaya Musgrave",
+            "value": "3"
           },
           {
-            "name": "Kaya Musgrave",
+            "name": "Anna Kay",
             "value": "2"
           },
           {
@@ -636,11 +648,11 @@
             "value": "2"
           },
           {
-            "name": "Juline Delcommune",
+            "name": "Xenna De Bruyckere",
             "value": "1"
           },
           {
-            "name": "Sofia Rodriguez Revert",
+            "name": "Juline Delcommune",
             "value": "1"
           },
           {
@@ -648,32 +660,35 @@
             "value": "1"
           },
           {
-            "name": "Xenna de Bruyckere",
+            "name": "Sofia Rodriguez Revert",
             "value": "1"
           }
-        ],
-        "source": "Cyclocross24"
+        ]
       },
       "men": {
-        "round": 6,
+        "round": 7,
         "total": 8,
-        "date": "2026-12-25",
+        "date": "2026-12-30",
         "results": [
           {
             "name": "Joran Wyseure",
-            "value": "80"
+            "value": "94"
           },
           {
             "name": "Felipe Orts",
             "value": "69"
           },
           {
+            "name": "Michael Vanthourenhout",
+            "value": "64"
+          },
+          {
             "name": "Kevin Kuhn",
             "value": "58"
           },
           {
-            "name": "Michael Vanthourenhout",
-            "value": "52"
+            "name": "Yordi Corsus",
+            "value": "46"
           },
           {
             "name": "Niels Vandeputte",
@@ -684,23 +699,27 @@
             "value": "40"
           },
           {
-            "name": "Yordi Corsus",
-            "value": "36"
+            "name": "Jente Michels",
+            "value": "33"
           },
           {
-            "name": "Jente Michels",
-            "value": "27"
+            "name": "Mees Hendrikx",
+            "value": "33"
+          },
+          {
+            "name": "Victor Van de Putte",
+            "value": "32"
           },
           {
             "name": "Joris Nieuwenhuis",
             "value": "24"
           },
           {
-            "name": "Victor Van de Putte",
+            "name": "Gerben Kuypers",
             "value": "23"
           },
           {
-            "name": "Mees Hendrikx",
+            "name": "Ryan Kamp",
             "value": "22"
           },
           {
@@ -712,7 +731,7 @@
             "value": "21"
           },
           {
-            "name": "Ryan Kamp",
+            "name": "Wout van Aert",
             "value": "15"
           },
           {
@@ -728,6 +747,14 @@
             "value": "13"
           },
           {
+            "name": "Gianni Vermeersch",
+            "value": "13"
+          },
+          {
+            "name": "Lander Loockx",
+            "value": "13"
+          },
+          {
             "name": "Giel Lejeune",
             "value": "11"
           },
@@ -740,7 +767,7 @@
             "value": "11"
           },
           {
-            "name": "Gerben Kuypers",
+            "name": "Quinten Hermans",
             "value": "10"
           },
           {
@@ -752,12 +779,8 @@
             "value": "10"
           },
           {
-            "name": "Gianni Vermeersch",
-            "value": "9"
-          },
-          {
-            "name": "Lander Loockx",
-            "value": "8"
+            "name": "Tim Merlier",
+            "value": "10"
           },
           {
             "name": "Jarno Bellens",
@@ -768,12 +791,8 @@
             "value": "8"
           },
           {
-            "name": "Quinten Hermans",
+            "name": "Filippo Fontana",
             "value": "8"
-          },
-          {
-            "name": "Tim Merlier",
-            "value": "7"
           },
           {
             "name": "Pim Ronhaar",
@@ -804,7 +823,7 @@
             "value": "3"
           },
           {
-            "name": "Eric Brunner (USA",
+            "name": "Eric Brunner",
             "value": "3"
           },
           {
@@ -818,6 +837,10 @@
           {
             "name": "Ugo Ananie",
             "value": "2"
+          },
+          {
+            "name": "Gioele Bertolini",
+            "value": "1"
           },
           {
             "name": "Loïc Vanlaere",

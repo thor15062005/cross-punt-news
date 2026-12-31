@@ -418,5 +418,65 @@
         "change": 0
       }
     ]
+  },
+  "18711": {
+    "round": 7,
+    "leaders": [
+      {
+        "name": "Aniek van Alphen",
+        "value": "93",
+        "change": 0
+      },
+      {
+        "name": "Inge van der Heijden",
+        "value": "86",
+        "change": 0
+      },
+      {
+        "name": "Denise Betsema",
+        "value": "80",
+        "change": 0
+      },
+      {
+        "name": "Amandine Fouquenet",
+        "value": "57",
+        "change": 0
+      },
+      {
+        "name": "Hélène Clauzel",
+        "value": "56",
+        "change": 0
+      }
+    ]
+  },
+  "18710": {
+    "round": 7,
+    "leaders": [
+      {
+        "name": "Joran Wyseure",
+        "value": "94",
+        "change": 0
+      },
+      {
+        "name": "Felipe Orts",
+        "value": "69",
+        "change": 0
+      },
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "64",
+        "change": 1
+      },
+      {
+        "name": "Kevin Kuhn",
+        "value": "58",
+        "change": -1
+      },
+      {
+        "name": "Yordi Corsus",
+        "value": "46",
+        "change": 2
+      }
+    ]
   }
 }
