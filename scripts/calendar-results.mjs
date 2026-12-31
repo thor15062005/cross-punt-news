@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { raceContext } from './race-story.mjs';
 
 const path = 'content/calendar.json';
 
@@ -24,8 +25,12 @@ export async function pendingRaces(day, existing) {
   for (const race of pending) {
     if (race.report && race.winner) {
       const text = await readFile(`content/articles/${race.slug}.mdoc`, 'utf8');
-      if (!text.includes('[Officiële uitslag](') || text.includes('[Wedstrijdverslag van de organisator](') ||
-          !text.includes('De winnende tijd bedroeg ')) continue;
+      if (!text.includes('[Officiële uitslag](')) continue;
+      const needsStory = !text.includes('[Wedstrijdverslag van de organisator](') &&
+        text.includes('De winnende tijd bedroeg ');
+      const context = await raceContext(race);
+      const needsContext = context && text.includes('[Wedstrijdinformatie](') && !text.includes(context);
+      if (!needsStory && !needsContext) continue;
     }
     races.push(race);
   }

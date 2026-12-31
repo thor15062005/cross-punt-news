@@ -3,6 +3,7 @@ import { publishedPhotos } from './article-photos.mjs';
 import { belgianDay, dailyCeiling, dailyCount, dailyTarget } from './daily-articles.mjs';
 import { installResults } from './calendar-results.mjs';
 import { verifiedRaces } from './verified-races.mjs';
+import { raceContext } from './race-story.mjs';
 
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
@@ -21,13 +22,12 @@ const current = new Set(await readdir('content/articles'));
 const installed = [];
 const photos = await publishedPhotos();
 if (!Array.isArray(results) || results.length > 4) throw new Error('Ongeldige kalenderuitslagen.');
-if (results.length || slugs.some(slug => !slug.startsWith('veldritfeit-'))) {
-  const confirmed = await verifiedRaces(belgianDay(), [...current]);
-  for (const result of results) {
-    const match = confirmed.find(race => ['name', 'date', 'category', 'winner', 'pdf', 'slug']
-      .every(key => race[key] === result[key]));
-    if (!match) throw new Error('Uitslag niet bevestigd bij publicatie.');
-  }
+const confirmed = results.length || slugs.some(slug => !slug.startsWith('veldritfeit-'))
+  ? await verifiedRaces(belgianDay(), [...current]) : [];
+for (const result of results) {
+  const match = confirmed.find(race => ['name', 'date', 'category', 'winner', 'pdf', 'slug']
+    .every(key => race[key] === result[key]));
+  if (!match) throw new Error('Uitslag niet bevestigd bij publicatie.');
 }
 
 for (const slug of slugs) {
@@ -69,11 +69,16 @@ for (const slug of slugs) {
   const credit = text.match(/commons\.wikimedia\.org\/wiki\/(File(?::|%3A)[^\s)#?]+)/i);
   if (current.has(article)) {
     const original = await readFile(`content/articles/${article}`, 'utf8');
-    const added = text.match(/ · \[Wedstrijdverslag van de organisator\]\(https:\/\/[^\s)]+\)\n$/);
-    if (!added || uploaded || original.includes('[Wedstrijdverslag van de organisator](')) continue;
+    if (uploaded || daily) continue;
+    const context = await raceContext(confirmed.find(race => race.slug === slug));
+    const addition = context && !original.includes(context) ? `\n\n${context}` : '';
+    const withoutContext = addition ? text.replace(addition + '\n\n[Officiële uitslag]', '\n\n[Officiële uitslag]') : text;
+    const added = withoutContext.match(/ · \[Wedstrijdverslag van de organisator\]\(https:\/\/[^\s)]+\)\n$/);
+    if (withoutContext !== original && (!added || original.includes('[Wedstrijdverslag van de organisator]('))) continue;
     const originalBody = original.split('\n\n').slice(2).join('\n\n');
     const originalHeader = original.slice(0, -originalBody.length);
-    if (!text.startsWith(originalHeader) || !text.endsWith(originalBody.trimEnd() + added[0])) continue;
+    if (withoutContext !== original && (!withoutContext.startsWith(originalHeader) ||
+        !withoutContext.endsWith(originalBody.trimEnd() + added[0]))) continue;
   } else if (uploaded) {
     if (uploaded !== name || !credit || !photos.reserve(decodeURIComponent(credit[1]), await readFile(`${root}/images/${name}`))) {
       throw new Error(`Foto voor ${slug} is al gebruikt of heeft geen geldig bronbestand.`);

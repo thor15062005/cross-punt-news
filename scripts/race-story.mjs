@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 // Only verified race reports can supply details about how the race was won.
 const news = {
   'UCI Wereldbeker': 'https://www.ucicyclocrossworldcup.com/nl/nieuws',
@@ -27,7 +29,8 @@ function moments(race, paragraphs) {
   const surname = key(race.winner).split(' ').at(-1);
   const winner = race.winner.replace(/ Van /g, ' van ');
   const rival = race.podium[1].name;
-  const lines = paragraphs.map(key).filter(line => line.split(' ').includes(surname));
+  const all = paragraphs.map(key);
+  const lines = all.filter(line => line.split(' ').includes(surname));
   const events = [];
   const fall = lines.find(line => line.includes('eerste ronde') &&
     new RegExp(`\\b${surname}\\b.{0,65}\\b(valpartij|viel|ten val|onderuit)\\b`).test(line));
@@ -39,7 +42,24 @@ function moments(race, paragraphs) {
       : `Een val in de eerste ronde kostte ${winner} het contact met de kop van de wedstrijd. Toch slaagde ${surnameName(winner)} erin om weer aan te sluiten.`);
   }
   const rivalName = key(rival).split(' ').at(-1);
-  if (lines.some(line => line.includes('lekke band') && line.includes(rivalName) &&
+  const attack = lines.find(line => /openingsronde|eerste ronde/.test(line) &&
+    /sloeg.*kloof|reed.*weg|nam.*afstand|vanaf de eerste ronde ten aanval/.test(line));
+  const breakaway = lines.find(line => /nam .*voor het eerst de kop|nam .*de leiding/.test(line) &&
+    /versnelling|trok.*door|versnelde/.test(line));
+  if (breakaway && /derde ronde/.test(breakaway)) {
+    const hills = breakaway.includes('regimentsberg') && breakaway.includes('costerstraat');
+    events.push(`In de derde ronde nam ${winner} de kop. ${hills
+      ? 'Op de Regimentsberg versnelde hij en op de Costerstraat trok hij opnieuw door.'
+      : 'Met een versnelling reed de koploper weg van de achtervolgers.'}`);
+    if (lines.some(line => /vierde ronde/.test(line) && /vijftien seconden voorsprong/.test(line))) {
+      events.push(`Bij het begin van de vierde ronde had ${surnameName(winner)} al vijftien seconden voorsprong.`);
+    }
+  } else if (attack && lines.some(line => /voorsprong.*uit|kloof.*groter|hele wedstrijd.*leiding|solo|buiten schot/.test(line))) {
+    events.push(`${winner} nam in de openingsronde al afstand van de concurrentie.`);
+    if (all.some(line => line.includes(rivalName) && /tweede ronde/.test(line) && /aanval|reed.*weg/.test(line))) {
+      events.push(`${rival} reed in de tweede ronde weg uit de achtervolgende groep en ging alleen op jacht naar ${surnameName(winner)}.`);
+    }
+  } else if (lines.some(line => line.includes('lekke band') && line.includes(rivalName) &&
       /opnieuw aansluiten|weer aansluiten/.test(line) && /op en over/.test(line))) {
     events.push(`${rival} leek op weg naar de zege, maar kreeg een lekke band. ${winner} kwam terug en ging meteen voorbij.`);
   } else if (lines.some(line => line.includes('schuine kant') && line.includes('derde ronde') &&
@@ -65,9 +85,19 @@ function moments(race, paragraphs) {
     const early = lines.some(line => /tweede ronde/.test(line) && /kloof/.test(line));
     events.push(early ? `${winner} sloeg in de tweede ronde een gat en reed de rest van de wedstrijd alleen op kop.`
       : `${winner} reed alleen naar de zege. De achtervolgers konden het verschil in de slotfase niet meer goedmaken.`);
-  } else if (lines.some(line => /eerste ronde|openingsronde/.test(line) && /sloeg.*kloof|reed.*weg|afstand/.test(line)) &&
-      lines.some(line => /voorsprong.*uit|kloof.*groter/.test(line))) {
-    events.push(`${winner} nam al in de eerste ronde afstand. In de volgende rondes groeide de voorsprong verder.`);
+  }
+  const third = key(race.podium[2].name).split(' ').at(-1);
+  const gap = race.gaps[1] - race.gaps[0];
+  if (gap > 0 && gap <= 10 && all.some(line => line.includes(rivalName) && line.includes(third) &&
+      /duel.*podium|strijd.*podium/.test(line))) {
+    events.push(`Achter de winnaar streden ${rival} en ${race.podium[2].name} om de tweede plaats. Aan de finish scheelde het ${gap} ${gap === 1 ? 'seconde' : 'seconden'}.`);
+  }
+  if (gap === 0 && all.some(line => line.includes(rivalName) && line.includes(third) && /duel|strijd/.test(line) &&
+      /podium|tweede plaats/.test(line)) && all.some(line => /sprint/.test(line) && line.includes(third))) {
+    events.push(`${rival} won de sprint om de tweede plaats van ${race.podium[2].name}.`);
+  }
+  if (lines.some(line => /voorlaatste ronde/.test(line) && line.includes(rivalName) && /meer dan vijftig seconden/.test(line))) {
+    events.push(`Bij het ingaan van de voorlaatste ronde volgde ${rival} op meer dan vijftig seconden.`);
   }
   return events;
 }
@@ -95,10 +125,35 @@ export async function raceStory(race) {
     if (published !== race.date) continue;
     const paragraphs = [...article.matchAll(/<p(?:\s[^>]*)?>([^]*?)<\/p>/gi)].map(match => plain(match[1]));
     const body = key(paragraphs.join(' '));
-    if (!race.podium.every(rider => body.includes(key(rider.name).split(' ').at(-1)))) continue;
+    if (!race.podium.every(rider => body.split(' ').includes(key(rider.name).split(' ').at(-1)))) continue;
     if (!body.includes(key(race.winner))) continue;
     const details = moments(race, paragraphs);
     if (details.length) return { url: link, details };
   }
   return null;
+}
+
+export async function raceContext(race) {
+  const series = race.name.startsWith('Superprestige ') ? 'superprestige'
+    : race.name.startsWith('UCI Wereldbeker ') ? 'uci-world-cup' : null;
+  if (!series) return null;
+  const archive = JSON.parse(await readFile('content/race-standings.json', 'utf8'));
+  const round = archive[race.id];
+  if (!round || round.leaders.length < 2) return null;
+  const [leader, second] = round.leaders;
+  const gap = Number(leader.value) - Number(second.value);
+  if (!Number.isInteger(gap) || gap < 0) return null;
+  const name = series === 'superprestige' ? 'Superprestige' : 'Wereldbeker';
+  const lead = `Na manche ${round.round} van de ${name} telt ${leader.name} ${leader.value} punten. ${gap === 0
+    ? `${second.name} staat op gelijke hoogte.`
+    : `De voorsprong op ${second.name} bedraagt ${gap} ${gap === 1 ? 'punt' : 'punten'}.`}`;
+  if (series !== 'superprestige') return lead;
+  const standings = JSON.parse(await readFile('content/standings.json', 'utf8'));
+  const category = race.category === 'vrouwen' ? 'women' : 'men';
+  const total = standings.rankings[series][category].total;
+  const remaining = total - round.round;
+  if (remaining > 0 && gap > remaining * 15) {
+    return `${lead} Met nog maximaal ${remaining * 15} punten te verdienen is de eindzege binnen.`;
+  }
+  return lead;
 }

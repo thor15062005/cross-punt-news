@@ -3,7 +3,7 @@ import { dailyStories } from './daily-stories.mjs';
 import { publishedPhotos } from './article-photos.mjs';
 import { belgianDay, dailyCeiling, dailyCount, dailyTarget } from './daily-articles.mjs';
 import { verifiedRaces, watchRaces } from './verified-races.mjs';
-import { raceStory } from './race-story.mjs';
+import { raceStory, raceContext } from './race-story.mjs';
 
 const day = process.env.PREVIEW_DAY || belgianDay();
 const edition = process.env.EDITION;
@@ -148,7 +148,7 @@ async function writeArticle(slug, article, sources, reuse = false) {
   const content = [
     '---', `title: ${JSON.stringify(safeText(article.title))}`, `summary: ${JSON.stringify(safeText(article.summary))}`,
     'author: Redactie Cross Punt', `category: ${edition === 'daily' ? 'Nieuws' : 'Wedstrijdverslagen'}`,
-    `publishedAt: ${article.date ?? day}`, 'readTime: 1', `hero: ${site}/images/${filename}`, '---', '',
+    `publishedAt: ${article.date ?? day}`, `readTime: ${article.readTime ?? 1}`, `hero: ${site}/images/${filename}`, '---', '',
     credit, '', article.paragraphs.map(safeText).join('\n\n'), '',
     sources.map(({ title, url }) => `[${safeText(title)}](${url})`).join(' · '), '',
   ].join('\n');
@@ -171,18 +171,25 @@ if (edition === 'races') {
       console.log(`Wedstrijdverloop voor ${race.slug} niet beschikbaar: ${error.message}`);
       return null;
     });
-    if (race.report && story) {
+    const context = await raceContext(race);
+    if (race.report) {
       const original = await readFile(`content/articles/${race.slug}.mdoc`, 'utf8');
       const body = race.paragraphs.map(safeText).join('\n\n');
-      if (original.includes(body) && original.includes(`[Officiële uitslag](${pdf})`) &&
+      let updated = original;
+      if (story && original.includes(body) && original.includes(`[Officiële uitslag](${pdf})`) &&
           !original.includes('[Wedstrijdverslag van de organisator](')) {
-        const updated = original.replace(body, story.details.map(safeText).join('\n\n') + '\n\n' + body)
+        updated = original.replace(body, story.details.map(safeText).join('\n\n') + '\n\n' + body)
           .trimEnd() + ` · [Wedstrijdverslag van de organisator](${story.url})\n`;
+      }
+      if (context && !original.includes(context) && original.includes('[Wedstrijdinformatie](')) {
+        updated = updated.replace('\n\n[Officiële uitslag]', `\n\n${context}\n\n[Officiële uitslag]`);
+      }
+      if (updated !== original) {
         await mkdir(`${root}/articles`, { recursive: true });
         await writeFile(`${root}/articles/${race.slug}.mdoc`, updated);
         written.push(race.slug);
       }
-    } else if (!race.report) {
+    } else {
       const article = { ...race, photoSubject: winner };
       const sources = [
         { title: 'Officiële uitslag', url: pdf },
@@ -199,9 +206,11 @@ if (edition === 'races') {
         article.paragraphs = [...story.details,
           `${first.name.replace(' Van ', ' van ')} bereikte de finish in ${place} na ${time}. ${second.name} werd tweede ${gap(race.gaps[0])}. ${third.name} eindigde als derde ${gap(race.gaps[1])}.`];
         article.title = article.title.replace(' in Namur ', ' in Namen ').replace(' Van ', ' van ');
-        article.summary = story.details.at(-1);
+        article.summary = story.details[0];
         sources.push({ title: 'Wedstrijdverslag van de organisator', url: story.url });
       }
+      if (context) article.paragraphs.push(context);
+      if (article.paragraphs.join(' ').split(/\s+/).length > 180) article.readTime = 2;
       await writeArticle(race.slug, article, sources);
       if (!written.includes(race.slug)) await writeArticle(race.slug, article, sources, true);
     }
