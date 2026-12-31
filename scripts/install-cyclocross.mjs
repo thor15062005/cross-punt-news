@@ -63,7 +63,7 @@ for (const slug of slugs) {
     const story = transfers.find(item => item.slug === slug);
     if (!story || subject !== story.photoSubject || !text.includes(story.sources[0].url) ||
         !text.includes(story.paragraphs.join('\n\n'))) {
-      throw new Error('Ploegwissel niet bevestigd bij publicatie.');
+      throw new Error('Transferbericht niet bevestigd bij publicatie.');
     }
   } else if (!daily) {
     const race = results.find(result => result.slug === slug);

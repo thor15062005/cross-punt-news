@@ -23,3 +23,27 @@ test('Alleen een bevestigde ploegwissel met twee verschillende ploegen telt', ()
   assert.equal(parse('Jente Michels verlengt bij Crelan-Corendon', body), null);
   assert.equal(parse('Nieuwe naam voor de ploeg van Jente Michels', body), null);
 });
+
+test('Een bevestigde verlenging krijgt een eigen einddatum en ploeg', () => {
+  const title = 'Gerben Kuypers verlengt bij Ploeg A';
+  const body = 'Gerben Kuypers verlengt bij Ploeg A tot eind 2030. Er is nog progressie mogelijk.';
+  const item = parse(title, body);
+  assert.equal(item.type, 'renewal');
+  assert.equal(item.team, 'Ploeg A');
+  assert.equal(item.end, 'eind 2030');
+  assert.equal(parse(title, body.replace('tot eind 2030', 'voor langere tijd')), null);
+  assert.equal(parse(title, 'Gerucht: ' + body), null);
+});
+
+test('Een nieuwe naamsponsor telt alleen bij een echte naamswijziging', () => {
+  const title = 'Nieuwe naam voor de ploeg';
+  const body = 'Ploeg A wordt vanaf 1 januari 2027 Ploeg B. De naamsponsor verandert.';
+  const item = parse(title, body);
+  assert.equal(item.type, 'rename');
+  assert.equal(item.previous, 'Ploeg A');
+  assert.equal(item.team, 'Ploeg B');
+  assert.equal(item.start, '1 januari 2027');
+  assert.equal(parse(title, body.replace('Ploeg B', 'Ploeg A')), null);
+  assert.equal(parse(title, body.replace('naamsponsor', 'tenue')), null);
+  assert.equal(parse(title, 'Ploeg A toont de nieuwe shirtsponsor.'), null);
+});

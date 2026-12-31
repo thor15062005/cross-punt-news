@@ -4,7 +4,7 @@ import { getArticles } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Transfernieuws | Cross Punt',
-  description: 'Bevestigde ploegwissels van veldrijders en veldrijdsters, met hun nieuwe ploeg en plannen voor het seizoen.',
+  description: 'Bevestigde ploegwissels, contractverlengingen en nieuwe ploegnamen in het veldrijden.',
 };
 
 export default async function TransferNewsPage() {
