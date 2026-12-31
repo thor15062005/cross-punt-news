@@ -414,7 +414,7 @@ img { display: block; max-width: 100%; }
   .site-header-inner { gap: clamp(18px, 3vw, 42px); }
   .site-nav { gap: clamp(14px, 1.6vw, 24px); }
 }
-@media (min-width: 1251px) and (max-width: 1350px) {
+@media (min-width: 1351px) {
   .site-header-inner { gap: 20px; }
   .site-nav { gap: 16px; }
 }
@@ -717,7 +717,7 @@ img { display: block; max-width: 100%; }
 .prediction-form { display: grid; gap: 14px; margin-top: 20px; }
 .prediction-form button:disabled { color: var(--muted); cursor: default; background: var(--line); }
 p.prediction-status, .prediction-status p { margin-top: 16px; line-height: 1.45; }
-@media (min-width: 801px) and (max-width: 1250px) {
+@media (min-width: 801px) and (max-width: 1350px) {
   .site-header-inner { flex-wrap: wrap; gap: 4px; padding-top: 8px; }
   .site-nav { order: 1; width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 0 18px; }
   .site-nav a { padding: 8px 0 14px; }

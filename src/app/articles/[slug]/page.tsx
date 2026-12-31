@@ -5,7 +5,7 @@ import RaceVideo from '@/components/race-video';
 import type { Metadata } from 'next';
 import Markdoc from '@markdoc/markdoc';
 import React from 'react';
-import { getArticles, getArticleBySlug } from '@/lib/content';
+import { articleSection, getArticles, getArticleBySlug } from '@/lib/content';
 import { linkArticleRiders } from '@/lib/article-riders';
 import { calendarRaces } from '@/lib/riders';
 import { reportSlug } from '@/lib/race-pages';
@@ -63,7 +63,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <main className="article-page">
         <article className="container article-content">
           <div className="article-header">
-            <Link className="eyebrow" href={article.category === 'Wedstrijdverslagen' ? '/wedstrijdverslagen' : '/articles'}>
+            <Link className="eyebrow" href={articleSection(article.category)}>
               {article.category}
             </Link>
             <h1>{Markdoc.renderers.react(linked.title, React)}</h1>

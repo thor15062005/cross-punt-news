@@ -16,9 +16,15 @@ export async function getArticles() {
     .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || a.slug.localeCompare(b.slug));
 }
 
+export function articleSection(category: Entry['category']) {
+  if (category === 'Wedstrijdverslagen') return '/wedstrijdverslagen';
+  if (category === 'Transfernieuws') return '/transfernieuws';
+  return '/articles';
+}
+
 export async function getEditorialArticles() {
   const articles = await getArticles();
-  return articles.filter((article) => article.category !== 'Wedstrijdverslagen');
+  return articles.filter(article => articleSection(article.category) === '/articles');
 }
 
 export function getRaceReports(articles: Awaited<ReturnType<typeof getArticles>>) {

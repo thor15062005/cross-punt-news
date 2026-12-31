@@ -20,6 +20,7 @@ export default config({
           options: [
             { label: 'Nieuws', value: 'Nieuws' },
             { label: 'Wedstrijdverslagen', value: 'Wedstrijdverslagen' },
+            { label: 'Transfernieuws', value: 'Transfernieuws' },
             { label: 'Analyse', value: 'Analyse' },
             { label: 'Onderzoek', value: 'Onderzoek' }
           ],

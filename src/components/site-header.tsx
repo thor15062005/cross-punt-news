@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 const navigation = [
   { href: '/', label: 'Home' },
   { href: '/articles', label: 'Artikelen' },
+  { href: '/transfernieuws', label: 'Transfernieuws' },
   { href: '/voorbeschouwing', label: 'Voorbeschouwing' },
   { href: '/wedstrijdverslagen', label: 'Wedstrijdverslagen' },
   { href: '/renners', label: 'Renners' },

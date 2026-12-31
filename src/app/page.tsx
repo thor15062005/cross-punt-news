@@ -6,7 +6,7 @@ import { CalendarPreview, RaceLinks } from '@/components/race-calendar';
 import { StandingsPreview } from '@/components/standings';
 import SiteFrame from '@/components/site-frame';
 import RiderPhoto from '@/components/rider-photo';
-import { getArticles, getRaceReports } from '@/lib/content';
+import { articleSection, getArticles, getRaceReports } from '@/lib/content';
 import { directory, riderProfile } from '@/lib/rider-profiles';
 
 const previewDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -19,7 +19,8 @@ export default async function HomePage() {
   const previews = published.filter(item => item.entry.date === latest?.entry.date);
   const articles = await getArticles();
   const reports = getRaceReports(articles);
-  const editorial = articles.filter((article) => article.category !== 'Wedstrijdverslagen');
+  const editorial = articles.filter(article => articleSection(article.category) === '/articles');
+  const transfers = articles.filter(article => article.category === 'Transfernieuws').slice(0, 3);
   const lead = reports[0] ?? editorial[0];
   const headlines = [reports[1], ...editorial.slice(0, 2), ...reports.slice(2), ...editorial.slice(2)]
     .filter((article) => article && article.slug !== lead?.slug && article.hero)
@@ -106,6 +107,17 @@ export default async function HomePage() {
               {moreReports.slice(0, 3).map((article) => (
                 <ArticleCard key={article.slug} article={article} />
               ))}
+            </div>
+          </section>
+        )}
+        {transfers.length > 0 && (
+          <section className="reports" aria-labelledby="latest-transfers">
+            <div className="section-header">
+              <h2 id="latest-transfers">Transfernieuws</h2>
+              <Link href="/transfernieuws">Alle transfers <span aria-hidden="true">→</span></Link>
+            </div>
+            <div className="grid">
+              {transfers.map(article => <ArticleCard key={article.slug} article={article} />)}
             </div>
           </section>
         )}
