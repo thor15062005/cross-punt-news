@@ -77,7 +77,7 @@ export default function SiteHeader({ entries }: { entries: SearchEntry[] }) {
     <header ref={header} id="site-header" className="site-header" tabIndex={-1}>
       <div className="container site-header-inner">
         <Link href="/" className="brand" aria-label="Cross Punt home" onClick={() => setMenuOpen(false)}>
-          <img src="/brand/logo.svg" alt="Cross Punt" width="180" height="63" />
+          <img src="/brand/cross-punt.webp" alt="Cross Punt" width="1774" height="887" />
         </Link>
         <button ref={menuButton} type="button" className="menu-button" aria-expanded={menuOpen}
           aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>

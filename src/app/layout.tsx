@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Cross Punt',
   description: 'Veldritnieuws, wedstrijdverslagen en verhalen over de renners bij Cross Punt.',
   icons: {
-    icon: '/brand/logo.svg'
+    icon: '/brand/cross-punt-icon.png'
   }
 };
 
