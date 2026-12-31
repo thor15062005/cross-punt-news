@@ -44,9 +44,17 @@ jobs:
           const day = belgianDay();
           const calendar = JSON.parse(await readFile('content/calendar.json'));
           const standings = JSON.parse(await readFile('content/standings.json'));
-          const x2o = standings.rankings['x2o-trofee'];
-          const pending = calendar.events.some(event => event.name.startsWith('X2O Trofee ') &&
-            ['women', 'men'].some(key => !event[key].cancelled && event[key].date <= day && event[key].date > x2o[key].date));
+          const series = {
+            'UCI Wereldbeker ': 'uci-world-cup',
+            'Superprestige ': 'superprestige',
+            'X2O Trofee ': 'x2o-trofee',
+          };
+          const pending = Object.entries(series).some(([prefix, id]) =>
+            calendar.events.some(event => event.name.startsWith(prefix) &&
+              ['women', 'men'].some(key => {
+                const race = event[key];
+                return !race.cancelled && race.date <= day && race.date > standings.rankings[id][key].date;
+              })));
           const raceDay = await isRaceDay(day) || pending;
           console.log(`${day}: wedstrijddag = ${raceDay}`);
           const yesterday = new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
