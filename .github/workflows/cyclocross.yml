@@ -18,6 +18,8 @@ on:
       timezone: Europe/Brussels
     - cron: '17,47 12-23 * * *'
       timezone: Europe/Brussels
+    - cron: '26 8,17 * * *'
+      timezone: Europe/Brussels
   workflow_run:
     workflows: ['Werk veldritklassementen bij', 'Werk deelnemerslijsten bij']
     types: [completed]
@@ -30,6 +32,7 @@ on:
         options:
           - daily
           - races
+          - transfers
         required: true
       publish:
         description: Publiceer de resultaten naar main
@@ -48,7 +51,7 @@ permissions:
   contents: read
 
 env:
-  EDITION: ${{ inputs.edition || ((github.event_name == 'workflow_run' || github.event.schedule == '17,47 12-23 * * *') && 'races' || 'daily') }}
+  EDITION: ${{ inputs.edition || (github.event.schedule == '26 8,17 * * *' && 'transfers') || ((github.event_name == 'workflow_run' || github.event.schedule == '17,47 12-23 * * *') && 'races' || 'daily') }}
 
 jobs:
   prepare:
@@ -62,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 85
     concurrency:
-      group: cyclocross-prepare-${{ inputs.edition || ((github.event_name == 'workflow_run' || github.event.schedule == '17,47 12-23 * * *') && 'races' || 'daily') }}
+      group: cyclocross-prepare-${{ inputs.edition || (github.event.schedule == '26 8,17 * * *' && 'transfers') || ((github.event_name == 'workflow_run' || github.event.schedule == '17,47 12-23 * * *') && 'races' || 'daily') }}
       cancel-in-progress: false
     outputs:
       prepared: ${{ steps.prepare.outputs.prepared }}
@@ -76,9 +79,11 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/setup-python@v5
+        if: env.EDITION != 'transfers'
         with:
           python-version: '3.12'
       - name: Installeer de PDF-lezer voor officiële uitslagen en klassementen
+        if: env.EDITION != 'transfers'
         run: python3 -m pip install --disable-pip-version-check pypdf==7.4.2
       - id: prepare
         name: Zoek bronnen, schrijf artikels en controleer foto’s

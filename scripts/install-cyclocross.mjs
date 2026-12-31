@@ -4,6 +4,7 @@ import { belgianDay, dailyCeiling, dailyCount, dailyTarget } from './daily-artic
 import { installResults } from './calendar-results.mjs';
 import { verifiedRaces } from './verified-races.mjs';
 import { raceContext } from './race-story.mjs';
+import { transferStories } from './transfer-stories.mjs';
 
 const root = 'generated-cyclocross';
 const site = 'https://cross-punt-news.vercel.app';
@@ -22,7 +23,9 @@ const current = new Set(await readdir('content/articles'));
 const installed = [];
 const photos = await publishedPhotos();
 if (!Array.isArray(results) || results.length > 4) throw new Error('Ongeldige kalenderuitslagen.');
-const confirmed = results.length || slugs.some(slug => !slug.startsWith('veldritfeit-'))
+const transfers = slugs.some(slug => slug.startsWith('transfer-'))
+  ? await transferStories(belgianDay(), [...current]) : [];
+const confirmed = results.length || slugs.some(slug => !slug.startsWith('veldritfeit-') && !slug.startsWith('transfer-'))
   ? await verifiedRaces(belgianDay(), [...current]) : [];
 for (const result of results) {
   const match = confirmed.find(race => ['name', 'date', 'category', 'winner', 'pdf', 'slug']
@@ -35,9 +38,10 @@ for (const slug of slugs) {
     throw new Error('Ongeldige artikelslug.');
   }
   const article = slug + '.mdoc';
-  if (current.has(article) && slug.startsWith('veldritfeit-')) continue;
+  const transfer = slug.startsWith('transfer-');
+  if (current.has(article) && (transfer || slug.startsWith('veldritfeit-'))) continue;
   const daily = slug.match(/^veldritfeit-(\d{4}-\d{2}-\d{2})-/);
-  if (!daily && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
+  if (!daily && !transfer && !/^\d{4}-\d{2}-\d{2}-.+-elite-(vrouwen|mannen)$/.test(slug)) {
     throw new Error('Onbekend artikeltype.');
   }
   const extra = slugs.length === 1 && daily?.[1] === belgianDay() ? process.env.EXTRA_ARTICLE : '';
@@ -55,13 +59,19 @@ for (const slug of slugs) {
   const name = text.match(/^hero: https:\/\/cross-punt-news\.vercel\.app\/images\/([a-z0-9-]+\.(?:jpg|png))$/m)?.[1];
   const caption = text.match(/^\*Archieffoto van .+$/m)?.[0];
   const subject = caption?.match(/^\*Archieffoto van (.+?)(?: in | uit |\.)/)?.[1];
-  if (!daily) {
+  if (transfer) {
+    const story = transfers.find(item => item.slug === slug);
+    if (!story || subject !== story.photoSubject || !text.includes(story.sources[0].url) ||
+        !text.includes(story.paragraphs.join('\n\n'))) {
+      throw new Error('Ploegwissel niet bevestigd bij publicatie.');
+    }
+  } else if (!daily) {
     const race = results.find(result => result.slug === slug);
     if (!race || !text.includes(`[Officiële uitslag](${race.pdf})`) || subject !== race.winner) {
       throw new Error('Wedstrijdverslag zonder bevestigde uitslag of juiste winnaar.');
     }
   }
-  const category = daily ? 'Nieuws' : 'Wedstrijdverslagen';
+  const category = transfer ? 'Transfernieuws' : daily ? 'Nieuws' : 'Wedstrijdverslagen';
   if (!name || !subject || !text.includes(`\ncategory: ${category}\n`) || !text.includes(`\nhero: ${site}/images/${name}\n`) ||
       !text.includes('https://commons.wikimedia.org/wiki/') || !text.includes('creativecommons.org/licenses/')) {
     throw new Error('Rubriek, omslag of fotovermelding ontbreekt.');
@@ -89,7 +99,7 @@ for (const slug of slugs) {
   }
   await copyFile(source, `content/articles/${article}`);
   current.add(article);
-  installed.push({ slug, name, section: daily ? '/articles' : '/wedstrijdverslagen' });
+  installed.push({ slug, name, section: transfer ? '/transfernieuws' : daily ? '/articles' : '/wedstrijdverslagen' });
 }
 await installResults(results);
 await writeFile(`${root}/installed.json`, JSON.stringify(installed));

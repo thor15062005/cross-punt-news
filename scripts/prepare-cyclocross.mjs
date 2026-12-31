@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, writeFile, appendFile } from 'node:fs/promises';
 import { dailyStories } from './daily-stories.mjs';
+import { transferStories } from './transfer-stories.mjs';
 import { publishedPhotos } from './article-photos.mjs';
 import { belgianDay, dailyCeiling, dailyCount, dailyTarget } from './daily-articles.mjs';
 import { verifiedRaces, watchRaces } from './verified-races.mjs';
@@ -15,7 +16,8 @@ if (noonSlot && day !== '2026-12-26') {
   process.exit(0);
 }
 
-if (!['daily', 'races'].includes(edition)) throw new Error('Onbekende rubriek.');
+const categories = { daily: 'Nieuws', races: 'Wedstrijdverslagen', transfers: 'Transfernieuws' };
+if (!Object.hasOwn(categories, edition)) throw new Error('Onbekende rubriek.');
 if (process.env.PREVIEW_DAY && (edition !== 'daily' || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
   throw new Error('Ongeldige testdatum voor dagartikels.');
 }
@@ -147,7 +149,7 @@ async function writeArticle(slug, article, sources, reuse = false) {
   const credit = photo.credit ?? `*Archieffoto van ${safeText(article.photoSubject)}. [${photo.artist} via Wikimedia Commons](https://commons.wikimedia.org/wiki/${encodeURIComponent(photo.title.replaceAll(' ', '_'))}), [${photo.license}](${photo.licenseUrl}).*`;
   const content = [
     '---', `title: ${JSON.stringify(safeText(article.title))}`, `summary: ${JSON.stringify(safeText(article.summary))}`,
-    'author: Redactie Cross Punt', `category: ${edition === 'daily' ? 'Nieuws' : 'Wedstrijdverslagen'}`,
+    'author: Redactie Cross Punt', `category: ${categories[edition]}`,
     `publishedAt: ${article.date ?? day}`, `readTime: ${article.readTime ?? 1}`, `hero: ${site}/images/${filename}`, '---', '',
     credit, '', article.paragraphs.map(safeText).join('\n\n'), '',
     sources.map(({ title, url }) => `[${safeText(title)}](${url})`).join(' · '), '',
@@ -159,6 +161,20 @@ async function writeArticle(slug, article, sources, reuse = false) {
   if (reuse) console.log(`Eerder gebruikte foto voor ${slug}: ${filename}`);
   else await writeFile(`${root}/images/${filename}`, photo.bytes);
   written.push(slug);
+}
+
+if (edition === 'transfers') {
+  const stories = await transferStories(day, existing);
+  for (const reuse of [false, true]) {
+    for (const story of stories) {
+      if (searchDeadline.aborted || written.length >= 4) break;
+      if (!written.includes(story.slug)) await writeArticle(story.slug, story, story.sources, reuse);
+    }
+  }
+  if (!written.length) {
+    console.log('Geen nieuwe bevestigde ploegwissel met een geschikte foto.');
+    process.exit(0);
+  }
 }
 
 if (edition === 'races') {
