@@ -110,16 +110,16 @@ function surnameName(name) {
 export async function raceStory(race) {
   const entry = Object.entries(news).find(([series]) => race.name.startsWith(series + ' '));
   if (!entry || !race.podium) return null;
-  const index = entry[1];
+  const index = race.secondary ? race.source : entry[1];
   const host = new URL(index).origin;
   const place = key(race.place);
   const locations = [place, ...({ namur: ['namen'], brussels: ['brussel'], oostende: ['ostend'] }[place] ?? [])];
   const surname = key(race.winner).split(' ').at(-1);
-  const html = await page(index);
+  const html = race.secondary ? '' : await page(index);
   const links = [...new Set([...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]))]
     .filter(link => link.startsWith(host + '/') && key(link).includes(surname) &&
       locations.some(location => key(link).includes(location)));
-  for (const link of links.slice(0, 3)) {
+  for (const link of race.secondary ? [race.source] : links.slice(0, 3)) {
     const article = await page(link);
     const published = article.match(/(?:datePublished"\s*:\s*"|article:published_time" content=")(\d{4}-\d{2}-\d{2})/)?.[1];
     if (published !== race.date) continue;

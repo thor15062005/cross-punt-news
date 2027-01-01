@@ -230,7 +230,7 @@ def x2o_official(home, url, category, fixtures, expected, saved):
     race = event[category]
     place = event['name'].removeprefix('X2O Trofee ').split(' - ')[0]
     official = runpy.run_path(str(CONTENT.parent / 'scripts' / 'official-results.py'))
-    result = official['read_result']({'name': event['name'], 'place': place, 'date': race['date'], 'category': label})
+    result = official['read_result']({**race, 'name': event['name'], 'place': place, 'category': label})
     if not result or not result[0]:
         raise ValueError('Wacht op de officiële uitslag van de manche')
     winner = result[0][0]

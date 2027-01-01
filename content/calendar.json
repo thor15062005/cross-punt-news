@@ -2257,11 +2257,13 @@
       "class": "C1",
       "women": {
         "date": "2027-01-01",
-        "id": 18717
+        "id": 18717,
+        "winner": "Lucinda Brand"
       },
       "men": {
         "date": "2027-01-01",
-        "id": 18716
+        "id": 18716,
+        "winner": "Mathieu van der Poel"
       }
     },
     {

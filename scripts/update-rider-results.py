@@ -165,9 +165,10 @@ def main():
                 except (ValueError, KeyError, TypeError, IndexError, StopIteration, subprocess.CalledProcessError) as error:
                     print(f'{race_id}: {error}')
                     result = None
-                if not result and not race.get('winner'):
+                if (not result or not result[1]) and not race.get('winner'):
                     continue
-                result = result or cyclocross24(race, category)
+                if not result or not result[1]:
+                    result = cyclocross24(race, category)
                 results[race_id] = verified(race, result)
                 if not race.get('winner'):
                     # The dated official elite PDF can arrive before the calendar feed.

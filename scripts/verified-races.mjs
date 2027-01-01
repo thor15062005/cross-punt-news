@@ -109,15 +109,21 @@ async function checkResults({ season, races: pending }) {
       const result = JSON.parse(stdout);
       if (!result) continue;
       const [first, second, third] = result.podium;
-      const [date, time] = clock.format(result.timestamp).split(' ');
-      if (result.timestamp > Date.now() || date < race.date ||
-          (date === race.date && seconds(time) <= seconds(race.start + ':00') + seconds(first.time))) continue;
+      const secondary = result.pdf.startsWith('https://cyclocross24.com/');
+      if (secondary) {
+        if (!afterFinish(race.date, race.start, first.time, result.timestamp)) continue;
+      } else {
+        const [date, time] = clock.format(result.timestamp).split(' ');
+        if (result.timestamp > Date.now() || date < race.date ||
+            (date === race.date && seconds(time) <= seconds(race.start + ':00') + seconds(first.time))) continue;
+      }
       if (!sameWinner(race.winner, first.name)) continue;
       const gap = rider => seconds(rider.time) - seconds(first.time);
       const difference = rider => gap(rider) === 0 ? 'in dezelfde tijd' : `op ${gap(rider)} seconden`;
       const championship = race.name.startsWith('Belgisch') ? 'het BK' : 'het WK';
       const competition = race.name.startsWith('X2O') ? 'de X²O Trofee' : championship;
       verified.push({ ...race, winner: first.name, pdf: result.pdf, source: result.source,
+        secondary,
         podium: result.podium, gaps: [gap(second), gap(third)],
         title: `${first.name} wint ${competition} in ${race.place} bij de ${race.category}`,
         summary: `${first.name} wint in ${race.place} voor ${second.name} en ${third.name}.`,

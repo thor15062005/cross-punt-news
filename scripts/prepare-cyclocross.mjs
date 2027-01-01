@@ -208,8 +208,8 @@ if (edition === 'races') {
     } else {
       const article = { ...race, photoSubject: winner };
       const sources = [
-        { title: 'Officiële uitslag', url: pdf },
-        ...(source === pdf ? [] : [{ title: 'Wedstrijdinformatie', url: source }]),
+        { title: race.secondary ? 'Uitslag op Cyclocross24' : 'Officiële uitslag', url: pdf },
+        ...(source === pdf ? [] : [{ title: race.secondary ? 'Wedstrijdverslag van de organisator' : 'Wedstrijdinformatie', url: source }]),
       ];
       if (story) {
         const place = race.place === 'Namur' ? 'Namen' : race.place;
@@ -223,7 +223,7 @@ if (edition === 'races') {
           `${first.name.replace(' Van ', ' van ')} bereikte de finish in ${place} na ${time}. ${second.name} werd tweede ${gap(race.gaps[0])}. ${third.name} eindigde als derde ${gap(race.gaps[1])}.`];
         article.title = article.title.replace(' in Namur ', ' in Namen ').replace(' Van ', ' van ');
         article.summary = story.details[0];
-        sources.push({ title: 'Wedstrijdverslag van de organisator', url: story.url });
+        if (story.url !== source) sources.push({ title: 'Wedstrijdverslag van de organisator', url: story.url });
       }
       if (context) article.paragraphs.push(context);
       if (article.paragraphs.join(' ').split(/\s+/).length > 180) article.readTime = 2;

@@ -15,6 +15,11 @@ BK = 'https://www.belgiancycling.be/disciplines/veldrijden/belgische-kampioensch
 WK = 'https://www.uci.org/competition-hub/2027-uci-cyclo-cross-world-championships/5VLL2BRMbgM6HA3KRXUSyL'
 LILLE = 'https://www.krawatencross.be/sportief/uitslagen'
 X2O = {'Baal': 'gpsvennys.be', 'Brussels': 'universitiescyclocross.be', 'Loenhout': 'azencross.be'}
+# The GP Sven Nys published both reports before updating its news index.
+BAAL_REPORTS = {
+    18717: 'https://gpsvennys.be/lucinda-brand-viert-100e-veldritzege-in-baal/',
+    18716: 'https://gpsvennys.be/mathieu-van-der-poel-heerst-in-modderig-baal/',
+}
 # The 2027 Brussels pages already carried the 2026 podium before the race.
 BRUSSELS_2026 = {'mannen': ['1:04:14', '1:04:55', '1:05:27'],
                  'vrouwen': ['46:58', '47:20', '47:30']}
@@ -150,6 +155,54 @@ def world_link(page, category, event='20270129_cro'):
     return links[0]
 
 
+def x2o_report(race, date, category):
+    """Use a dated organiser report to confirm the podium and Cyclocross24 for the times."""
+    race_id = race.get('id')
+    if not race_id:
+        return None
+    url = f'https://cyclocross24.com/nl/race/{race_id}/'
+    page = download(url)[1].decode()
+    title = page.split('</title>', 1)[0]
+    if f'X2O Trofee {race["place"]}' not in title or f'{date.year} - Elite {category.title()}' not in title:
+        return None
+    rows = []
+    for block in page.split("r1_result' data-rider=")[1:4]:
+        row = block.split('</tr>', 1)[0]
+        if not re.search(r"class='res_position\s*'>" + str(len(rows) + 1) + '<', row):
+            return None
+        name = rider(unescape(re.search(r"class='rurl'>([^<]+)", row)[1]))
+        value = seconds(re.search(r"class='res_time\s*'>([^<]+)", row)[1])
+        if rows:
+            value += seconds(rows[0][1])
+        minutes, sec = divmod(value, 60)
+        time = f'{minutes // 60}:{minutes % 60:02}:{sec:02}' if minutes >= 60 else f'{minutes}:{sec:02}'
+        rows.append((name, time))
+    result = podium(rows)
+    if race_id in BAAL_REPORTS:
+        links = [BAAL_REPORTS[race_id]]
+    else:
+        origin = f'https://{X2O[race["place"]]}/'
+        index = download(origin + 'nieuws/')[1].decode()
+        surname = rows[0][0].split()[-1].lower()
+        links = list(dict.fromkeys(re.findall(r'href="(' + re.escape(origin) + r'[^"]+)"', index)))
+        links = [link for link in links if surname in link.lower() and race['place'].lower() in link.lower()]
+    for link in links[:3]:
+        article = download(link)[1].decode()
+        published = re.search(r'article:published_time" content="([^"]+)"', article)
+        if not published:
+            continue
+        stamp = datetime.fromisoformat(published[1]).astimezone(BRUSSELS)
+        if stamp.date() != date.date() or stamp > datetime.now(BRUSSELS):
+            continue
+        body = ' '.join(re.findall(r'<p(?:\s[^>]*)?>(.*?)</p>', article, re.S))
+        body = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', body)).lower().split())
+        surnames = {name.split()[-1].lower() for name, _ in rows}
+        if (rows[0][0].lower() in body and surnames.issubset(re.findall(r'\w+', body))
+                and re.search(r'\b(?:won|zege|overwinning|winst|winnaar|winnares|podiumplaats)\b', body)):
+            return result, url, link, stamp
+    return None
+
+
 def read_result(race):
     date = datetime.fromisoformat(race['date'])
     category = race['category']
@@ -159,6 +212,8 @@ def read_result(race):
         source = f'https://{X2O[place]}/uitslagen-elite-{category}/'
         _, body = download(source)
         rows = x2o_table(body.decode(), date, category)
+        if not rows:
+            return x2o_report(race, date, category)
         if place == 'Brussels' and rows and [row['time'] for row in rows] == BRUSSELS_2026[category]:
             return None
         # The organiser's result tables have no file timestamp. Use the actual observation.

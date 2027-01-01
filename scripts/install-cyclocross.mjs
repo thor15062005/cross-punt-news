@@ -66,8 +66,11 @@ for (const slug of slugs) {
       throw new Error('Transferbericht niet bevestigd bij publicatie.');
     }
   } else if (!daily) {
-    const race = results.find(result => result.slug === slug);
-    if (!race || !text.includes(`[Officiële uitslag](${race.pdf})`) || subject !== race.winner) {
+    const race = confirmed.find(result => result.slug === slug);
+    if (!results.some(result => result.slug === slug)) throw new Error('Uitslag ontbreekt in het manifest.');
+    const label = race?.secondary ? 'Uitslag op Cyclocross24' : 'Officiële uitslag';
+    if (!race || !text.includes(`[${label}](${race.pdf})`) || subject !== race.winner ||
+        (race.secondary && !text.includes(`[Wedstrijdverslag van de organisator](${race.source})`))) {
       throw new Error('Wedstrijdverslag zonder bevestigde uitslag of juiste winnaar.');
     }
   }

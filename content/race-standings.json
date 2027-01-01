@@ -478,5 +478,65 @@
         "change": 2
       }
     ]
+  },
+  "18717": {
+    "round": 6,
+    "leaders": [
+      {
+        "name": "Lucinda Brand",
+        "value": "4:54:25",
+        "change": 0
+      },
+      {
+        "name": "Sara Casasola",
+        "value": "11:36",
+        "change": 0
+      },
+      {
+        "name": "Denise Betsema",
+        "value": "11:48",
+        "change": 0
+      },
+      {
+        "name": "Manon Bakker",
+        "value": "17:39",
+        "change": 0
+      },
+      {
+        "name": "Fem van Empel",
+        "value": "19:49",
+        "change": 3
+      }
+    ]
+  },
+  "18716": {
+    "round": 6,
+    "leaders": [
+      {
+        "name": "Michael Vanthourenhout",
+        "value": "6:01:19",
+        "change": 0
+      },
+      {
+        "name": "Cameron Mason",
+        "value": "3:43",
+        "change": 3
+      },
+      {
+        "name": "Gerben Kuypers",
+        "value": "3:54",
+        "change": -1
+      },
+      {
+        "name": "Thibau Nys",
+        "value": "4:12",
+        "change": -1
+      },
+      {
+        "name": "Joris Nieuwenhuis",
+        "value": "4:35",
+        "change": 1
+      }
+    ]
   }
 }

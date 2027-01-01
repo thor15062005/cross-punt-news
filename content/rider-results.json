@@ -14869,5 +14869,445 @@
         "position": "DNF"
       }
     ]
+  },
+  "18717": {
+    "source": "https://cyclocross24.com/nl/race/18717/",
+    "rows": [
+      {
+        "name": "Lucinda Brand",
+        "position": "1",
+        "external": "lucinda-brand"
+      },
+      {
+        "name": "Ceylin Del Carmen Alvarado",
+        "position": "2",
+        "external": "ceylin-del-carmen-alvarado"
+      },
+      {
+        "name": "Fem van Empel",
+        "position": "3",
+        "external": "fem-van-empel"
+      },
+      {
+        "name": "Denise Betsema",
+        "position": "4",
+        "external": "denise-betsema"
+      },
+      {
+        "name": "Annemarie Worst",
+        "position": "5",
+        "external": "annemarie-worst"
+      },
+      {
+        "name": "Rafaelle Carrier",
+        "position": "6",
+        "external": "rafaelle-carrier"
+      },
+      {
+        "name": "Julie Brouwers",
+        "position": "7",
+        "external": "julie-brouwers"
+      },
+      {
+        "name": "Giorgia Pellizotti",
+        "position": "8",
+        "external": "giorgia-pellizotti"
+      },
+      {
+        "name": "Amandine Fouquenet",
+        "position": "9",
+        "external": "amandine-fouquenet"
+      },
+      {
+        "name": "Lara Liehner",
+        "position": "10",
+        "external": "lara-liehner"
+      },
+      {
+        "name": "Lise Revol",
+        "position": "11",
+        "external": "lise-revol"
+      },
+      {
+        "name": "Alicia Franck",
+        "position": "12",
+        "external": "alicia-franck"
+      },
+      {
+        "name": "Letizia Borghesi",
+        "position": "13",
+        "external": "letizia-borghesi"
+      },
+      {
+        "name": "Jana Dobbelaere",
+        "position": "14",
+        "external": "jana-dobbelaere"
+      },
+      {
+        "name": "Hope Inglis",
+        "position": "15",
+        "external": "hope-inglis"
+      },
+      {
+        "name": "Barbora Bukovská",
+        "position": "16",
+        "external": "barbora-bukovska"
+      },
+      {
+        "name": "Emeline Detilleux",
+        "position": "17",
+        "external": "emeline-detilleux"
+      },
+      {
+        "name": "Anna Kay",
+        "position": "18",
+        "external": "anna-kay"
+      },
+      {
+        "name": "Ellie Mitchinson",
+        "position": "19",
+        "external": "ellie-mitchinson"
+      },
+      {
+        "name": "Femke Lenferink",
+        "position": "20",
+        "external": "femke-lenferink"
+      },
+      {
+        "name": "Nette Coppens",
+        "position": "21",
+        "external": "nette-coppens"
+      },
+      {
+        "name": "Freya Whiteside",
+        "position": "22",
+        "external": "freya-whiteside"
+      },
+      {
+        "name": "Lara Defour",
+        "position": "23",
+        "external": "lara-defour"
+      },
+      {
+        "name": "Regina Bruchner",
+        "position": "24",
+        "external": "regina-bruchner"
+      },
+      {
+        "name": "Layla Barthels",
+        "position": "25",
+        "external": "layla-barthels"
+      },
+      {
+        "name": "Adèle Hurteloup",
+        "position": "26",
+        "external": "adele-hurteloup"
+      },
+      {
+        "name": "Jinse Peeters",
+        "position": "27",
+        "external": "jinse-peeters"
+      },
+      {
+        "name": "Camille Devigne",
+        "position": "28",
+        "external": "camille-devigne"
+      },
+      {
+        "name": "Thea Persson",
+        "position": "29",
+        "external": "thea-persson"
+      },
+      {
+        "name": "Mille Foldager Nielsen",
+        "position": "30",
+        "external": "mille-foldager-nielsen"
+      },
+      {
+        "name": "Tessa Zwaenepoel",
+        "position": "31",
+        "external": "tessa-zwaenepoel"
+      },
+      {
+        "name": "Meadow Willems",
+        "position": "32",
+        "external": "meadow-willems"
+      },
+      {
+        "name": "Lea Coraboeuf",
+        "position": "33",
+        "external": "lea-coraboeuf"
+      },
+      {
+        "name": "Lena Schärtl",
+        "position": "34",
+        "external": "lena-schartl"
+      },
+      {
+        "name": "Emily de Cuyper",
+        "position": "35",
+        "external": "emily-de-cuyper"
+      },
+      {
+        "name": "Anna Olesen",
+        "position": "36",
+        "external": "anna-olesen"
+      },
+      {
+        "name": "Barbora Sislová",
+        "position": "37",
+        "external": "barbora-sislova"
+      },
+      {
+        "name": "Clara Widell",
+        "position": "38",
+        "external": "clara-widell"
+      },
+      {
+        "name": "Emma Betuel",
+        "position": "39",
+        "external": "emma-betuel"
+      },
+      {
+        "name": "Sophie Thackray",
+        "position": "40",
+        "external": "sophie-thackray"
+      },
+      {
+        "name": "Iris Gray",
+        "position": "41",
+        "external": "iris-gray"
+      },
+      {
+        "name": "Lucy Dalgleish",
+        "position": "42",
+        "external": "lucy-dalgleish"
+      },
+      {
+        "name": "Alicia Reynolds",
+        "position": "43",
+        "external": "alicia-reynolds"
+      },
+      {
+        "name": "Larissa Rossner",
+        "position": "44",
+        "external": "larissa-rossner"
+      },
+      {
+        "name": "Ida Ullstrand",
+        "position": "DNF",
+        "external": "ida-ullstrand"
+      },
+      {
+        "name": "Rebecca Gariboldi",
+        "position": "DNF",
+        "external": "rebecca-gariboldi"
+      },
+      {
+        "name": "Isabelle Dalgleish",
+        "position": "DNF",
+        "external": "isabelle-dalgleish"
+      },
+      {
+        "name": "Kenza Le Cavil",
+        "position": "DNF",
+        "external": "kenza-le-cavil"
+      }
+    ]
+  },
+  "18716": {
+    "source": "https://cyclocross24.com/nl/race/18716/",
+    "rows": [
+      {
+        "name": "Mathieu van der Poel",
+        "position": "1",
+        "external": "mathieu-van-der-poel"
+      },
+      {
+        "name": "Emiel Verstrynge",
+        "position": "2",
+        "external": "emiel-verstrynge"
+      },
+      {
+        "name": "Michael Vanthourenhout",
+        "position": "3",
+        "external": "michael-vanthourenhout"
+      },
+      {
+        "name": "Cameron Mason",
+        "position": "4",
+        "external": "cameron-mason"
+      },
+      {
+        "name": "Wout van Aert",
+        "position": "5",
+        "external": "wout-van-aert"
+      },
+      {
+        "name": "Joris Nieuwenhuis",
+        "position": "6",
+        "external": "joris-nieuwenhuis"
+      },
+      {
+        "name": "Victor van de Putte",
+        "position": "7",
+        "external": "victor-van-de-putte"
+      },
+      {
+        "name": "Witse Meeussen",
+        "position": "8",
+        "external": "witse-meeussen"
+      },
+      {
+        "name": "Ryan Kamp",
+        "position": "9",
+        "external": "ryan-kamp"
+      },
+      {
+        "name": "Jente Michels",
+        "position": "10",
+        "external": "jente-michels"
+      },
+      {
+        "name": "Wout Janssen",
+        "position": "11",
+        "external": "wout-janssen"
+      },
+      {
+        "name": "Jarno Bellens",
+        "position": "12",
+        "external": "jarno-bellens"
+      },
+      {
+        "name": "Toon Vandebosch",
+        "position": "13",
+        "external": "toon-vandebosch"
+      },
+      {
+        "name": "Kay de Bruyckere",
+        "position": "14",
+        "external": "kay-de-bruyckere"
+      },
+      {
+        "name": "Arne Baers",
+        "position": "15",
+        "external": "arne-baers"
+      },
+      {
+        "name": "Arthur Soontjens",
+        "position": "16",
+        "external": "arthur-soontjens"
+      },
+      {
+        "name": "Fabian Eder",
+        "position": "17",
+        "external": "fabian-eder"
+      },
+      {
+        "name": "Michael Boros",
+        "position": "18",
+        "external": "michael-boros"
+      },
+      {
+        "name": "Tyler Clark",
+        "position": "19",
+        "external": "tyler-clark"
+      },
+      {
+        "name": "Milan de Nys",
+        "position": "20",
+        "external": "milan-de-nys"
+      },
+      {
+        "name": "Ward Huybs",
+        "position": "21",
+        "external": "ward-huybs"
+      },
+      {
+        "name": "Michael Gassner",
+        "position": "22",
+        "external": "michael-gassner"
+      },
+      {
+        "name": "Maxime van Wynsberghe",
+        "position": "23",
+        "external": "maxime-van-wynsberghe"
+      },
+      {
+        "name": "Julian Huber",
+        "position": "24",
+        "external": "julian-huber"
+      },
+      {
+        "name": "Yelle Learts",
+        "position": "25",
+        "external": "yelle-learts"
+      },
+      {
+        "name": "Jack Lucas",
+        "position": "26",
+        "external": "jack-lucas"
+      },
+      {
+        "name": "Thomas Verheyen",
+        "position": "27",
+        "external": "thomas-verheyen"
+      },
+      {
+        "name": "Mark Fagnan",
+        "position": "28",
+        "external": "mark-fagnan"
+      },
+      {
+        "name": "Milan Lenaers",
+        "position": "29",
+        "external": "milan-lenaers"
+      },
+      {
+        "name": "Tetsuki Kaji",
+        "position": "30",
+        "external": "tetsuki-kaji"
+      },
+      {
+        "name": "Thierry Laliberté",
+        "position": "31",
+        "external": "thierry-laliberte"
+      },
+      {
+        "name": "Lennert Lardenoit",
+        "position": "32",
+        "external": "lennert-lardenoit"
+      },
+      {
+        "name": "William Lezard",
+        "position": "33",
+        "external": "william-lezard"
+      },
+      {
+        "name": "David Haverdings",
+        "position": "DNF",
+        "external": "david-haverdings"
+      },
+      {
+        "name": "Gianni Vermeersch",
+        "position": "DNF",
+        "external": "gianni-vermeersch"
+      },
+      {
+        "name": "Gerben Kuypers",
+        "position": "DNF",
+        "external": "gerben-kuypers"
+      },
+      {
+        "name": "Quinten Hermans",
+        "position": "DNF",
+        "external": "quinten-hermans"
+      },
+      {
+        "name": "Quentin Navarro",
+        "position": "DNF",
+        "external": "quentin-navarro"
+      }
+    ]
   }
 }
