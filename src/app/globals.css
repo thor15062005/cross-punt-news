@@ -206,9 +206,9 @@ img { display: block; max-width: 100%; }
 .race-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--ink); }
 .article-content .race-video p, .race-page .race-video p { margin: 8px 0 20px; font-size: 15px; color: var(--muted); }
 .race-video a { text-decoration: underline; text-underline-offset: 3px; }
-.previous-edition h2 { font-size: clamp(26px, 3vw, 36px); }
-.previous-edition h3 { font-size: 24px; margin-bottom: 12px; }
-.previous-edition .race-stories > :only-child { grid-column: 1 / -1; max-width: 720px; }
+.edition-videos h2 { font-size: clamp(26px, 3vw, 36px); }
+.edition-videos h3 { font-size: 24px; margin-bottom: 12px; }
+.edition-videos .race-stories > :only-child { grid-column: 1 / -1; max-width: 720px; }
 .primary-action { display: inline-block; padding: 12px 18px; background: var(--yellow); margin-top: 20px; }
 .footer-inner { justify-content: space-between; padding-block: 30px; padding-right: 64px; font-size: 14px; }
 .back-to-top {

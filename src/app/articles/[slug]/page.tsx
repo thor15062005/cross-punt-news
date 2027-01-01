@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import SiteFrame from '@/components/site-frame';
 import { ArticleImage } from '@/components/article-card';
-import RaceVideo from '@/components/race-video';
+import { ReportVideo } from '@/components/race-video';
 import type { Metadata } from 'next';
 import Markdoc from '@markdoc/markdoc';
 import React from 'react';
@@ -9,9 +9,6 @@ import { articleSection, getArticles, getArticleBySlug } from '@/lib/content';
 import { linkArticleRiders } from '@/lib/article-riders';
 import { calendarRaces } from '@/lib/riders';
 import { reportSlug } from '@/lib/race-pages';
-import videos from '../../../../content/race-videos.json';
-
-const raceVideos: Record<string, { id: string; channel: string; clip?: boolean }> = videos;
 
 export const dynamicParams = false;
 
@@ -56,7 +53,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     reportSlug(race, 'women') === slug || reportSlug(race, 'men') === slug
   );
   const category = event && reportSlug(event, 'women') === slug ? 'women' : 'men';
-  const video = event && raceVideos[event[category].id];
 
   return (
     <SiteFrame>
@@ -77,10 +73,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {article.hero && <div className="article-hero"><ArticleImage article={article} priority /></div>}
 
           {Markdoc.renderers.react(linked.body, React)}
-          {video && (
-            <RaceVideo {...video} heading={video.clip ? 'Fragment uit de wedstrijd' : 'Wedstrijdbeelden'}
-              title={`Wedstrijdbeelden van ${event.name} bij de ${category === 'women' ? 'vrouwen' : 'mannen'}`} />
-          )}
+          {event && <ReportVideo event={event} category={category} />}
           {event && <Link className="primary-action" href={`/kalender/${event.women.id}`}>Bekijk de wedstrijdpagina →</Link>}
         </article>
       </main>

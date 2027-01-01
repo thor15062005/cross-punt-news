@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 import ArticleCard from '@/components/article-card';
 import QuizGame from '@/components/quiz-game';
 import RaceRefresh from '@/components/race-refresh';
-import { PreviousEdition } from '@/components/race-video';
+import { CurrentEdition, PreviousEdition } from '@/components/race-video';
 import { RacePredictions } from '@/components/rider-tools';
 import SiteFrame from '@/components/site-frame';
 import { PointsGuide } from '@/components/standings';
@@ -150,6 +150,7 @@ export default async function RacePage({ params }: Props) {
             <QuizGame questions={shuffleQuestions(questionsFor(day))} />
           </details>
         ))}
+        <CurrentEdition event={event} />
         <PreviousEdition event={event} />
         <RoundStandings event={event} />
       </main>
