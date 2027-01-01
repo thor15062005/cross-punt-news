@@ -11,7 +11,7 @@ import { calendarRaces } from '@/lib/riders';
 import { reportSlug } from '@/lib/race-pages';
 import videos from '../../../../content/race-videos.json';
 
-const raceVideos: Record<string, { id: string; channel: string }> = videos;
+const raceVideos: Record<string, { id: string; channel: string; clip?: boolean }> = videos;
 
 export const dynamicParams = false;
 
@@ -78,7 +78,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
           {Markdoc.renderers.react(linked.body, React)}
           {video && (
-            <RaceVideo {...video} heading="Wedstrijdbeelden"
+            <RaceVideo {...video} heading={video.clip ? 'Fragment uit de wedstrijd' : 'Wedstrijdbeelden'}
               title={`Wedstrijdbeelden van ${event.name} bij de ${category === 'women' ? 'vrouwen' : 'mannen'}`} />
           )}
           {event && <Link className="primary-action" href={`/kalender/${event.women.id}`}>Bekijk de wedstrijdpagina →</Link>}

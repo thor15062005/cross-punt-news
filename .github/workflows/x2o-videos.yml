@@ -1,0 +1,35 @@
+name: Publiceer X2O-wedstrijdbeelden
+
+on:
+  schedule:
+    - cron: '9,24,39,54 * * * *'
+      timezone: Europe/Brussels
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  videos:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: cyclocross-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Controleer de samenvattingen van beide wedstrijden
+        run: node scripts/update-race-videos.mjs --x2o
+      - name: Publiceer uitsluitend nieuwe wedstrijdbeelden
+        run: |
+          git add -- content/race-videos.json
+          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish verified X2O race highlights'
+          git push origin HEAD:main

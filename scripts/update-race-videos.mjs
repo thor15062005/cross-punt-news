@@ -43,11 +43,22 @@ function matches(title, race) {
     !/\b(junior|junioren|u23|interview|preview|live|beloften)\b/.test(words);
 }
 
-async function verify(race, id, channel) {
+async function verify(candidates, id, channel, fromOrganizer = false) {
   if (!/^[\w-]{11}$/.test(id)) return;
   const url = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`;
   const data = JSON.parse(await get(url));
-  if (data.author_name !== channel || !matches(data.title, race) || !data.html?.includes('/embed/' + id)) return;
+  if (data.author_name !== channel || !data.html?.includes('/embed/' + id)) return;
+  const race = candidates.find(entry => matches(data.title, entry));
+  if (!race) return;
+  if (fromOrganizer) {
+    // The organiser also keeps highlights from earlier editions on this page.
+    if (!/\b(highlights|samenvatting)\b/i.test(data.title)) return;
+    const year = data.title.match(/\b20\d{2}\b/)?.[0];
+    if (year && year !== race.date.slice(0, 4)) return;
+    const watch = await get('https://www.youtube.com/watch?v=' + id);
+    const stamp = watch.match(/"publishDate"\s*:\s*"([^"]+)"/)?.[1];
+    if (!stamp || !recentUpload(race, stamp.slice(0, 10))) return;
+  }
   if (sources.some(([prefix]) => race.name.startsWith(prefix)) && !data.title.includes(season)) return;
   if (Object.entries(videos).some(([key, video]) => key !== String(race.id) && video.id === id)) return;
   videos[race.id] = { id, channel };
@@ -71,11 +82,15 @@ async function organizerVideos(origin, channel, pending) {
       if (!html.includes(date) || normalized(html.match(/<h1>([^<]+)<\/h1>/)?.[1] ?? '') !== normalized(race.place)) continue;
       const label = `Elite ${race.category} ${race.date.slice(0, 4)}`;
       const video = html.match(new RegExp(label + '(?:\\s|&nbsp;|<[^>]+>)*?<iframe[^>]+src="https://www.youtube.com/embed/([\\w-]{11})', 'i'));
-      if (video) await verify(race, video[1], channel);
+      if (video) await verify([race], video[1], channel);
     } catch (error) {
       console.log(`${race.slug}: ${error.message}`);
     }
   }
+}
+
+function recentUpload(race, date) {
+  return race.date <= date && date <= day && Date.parse(date) - Date.parse(race.date) <= 14 * 86400000;
 }
 
 async function channelVideos(channelId, channel, pending) {
@@ -87,14 +102,23 @@ async function channelVideos(channelId, channel, pending) {
     if (!id || !date || !item.includes(`<yt:channelId>${channelId}</yt:channelId>`) ||
         !/\b(highlights|samenvatting)\b/i.test(title)) continue;
     if (channel !== 'X²O Badkamers Trofee' && !/\belite\b/i.test(title)) continue;
-    const race = pending.find(entry => entry.date <= date && Date.parse(date) - Date.parse(entry.date) <= 3 * 86400000 &&
-      matches(title, entry));
-    if (race) await verify(race, id, channel).catch(error => console.log(race.slug, error.message));
+    const race = pending.find(entry => recentUpload(entry, date) && matches(title, entry));
+    if (race) await verify([race], id, channel).catch(error => console.log(race.slug, error.message));
   }
 }
 
+async function baalVideos(pending, channel) {
+  const html = await get('https://gpsvennys.be/videos/');
+  const links = html.matchAll(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/g);
+  const ids = [...new Set(Array.from(links, match => match[1]))].slice(0, 6);
+  await Promise.all(ids.map(id => verify(pending, id, channel, true)
+    .catch(error => console.log('Baal', id, error.message))));
+}
+
 const check = process.argv.includes('--check');
-const pending = races.filter(race => check || !videos[race.id]);
+const x2oOnly = process.argv.includes('--x2o');
+const pending = races.filter(race => (!x2oOnly || race.name.startsWith('X2O Trofee ')) &&
+  (check || !videos[race.id] || videos[race.id].clip));
 for (const [prefix, origin, channel] of sources) {
   const group = pending.filter(race => race.name.startsWith(prefix));
   if (group.length) await organizerVideos(origin, channel, group).catch(error => console.log(prefix, error.message));
@@ -102,5 +126,7 @@ for (const [prefix, origin, channel] of sources) {
 for (const [prefix, id, channel] of feeds) {
   const group = pending.filter(race => race.name.startsWith(prefix));
   if (group.length) await channelVideos(id, channel, group).catch(error => console.log(prefix, error.message));
+  const baal = group.filter(race => race.place === 'Baal' && (!videos[race.id] || videos[race.id].clip));
+  if (baal.length) await baalVideos(baal, channel).catch(error => console.log('Baal', error.message));
 }
 if (!check) await writeFile(file, JSON.stringify(videos, null, 2) + '\n');
