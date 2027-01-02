@@ -2272,11 +2272,13 @@
       "class": "C1",
       "women": {
         "date": "2027-01-02",
-        "id": 18722
+        "id": 18722,
+        "winner": "Puck Pieterse"
       },
       "men": {
         "date": "2027-01-02",
-        "id": 18721
+        "id": 18721,
+        "winner": "Joran Wyseure"
       }
     },
     {
